@@ -20,6 +20,7 @@
 import { PANEL_FRAME } from './panel-save.js';
 import { panelWords } from './ui-words.js';
 import { FlowView } from './panel-flow.js';
+import { stable } from './paint-record.js';
 
 const FRAME = PANEL_FRAME;
 const W = 800;
@@ -143,6 +144,14 @@ function wrap(ctx, s, w, font, max) {
   return lines.map((l) => l.trim());
 }
 
+// a lamp's shading from top to bottom: dead, lit, pointed at, as it stands
+const LAMP_SHADES = {
+  off: [[0, '#5b5a48'], [1, '#4b4a39']],
+  lit: [[0, '#f3e174'], [0.45, '#ffff9c'], [1, '#d4c45c']],
+  hover: [[0, '#c2bc8c'], [1, '#aaa268']],
+  idle: [[0, '#96926f'], [1, '#8f8858']],
+};
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const inside = (r, m) => m.x >= r.x && m.x < r.x + r.w && m.y >= r.y && m.y < r.y + r.h;
 
@@ -175,6 +184,7 @@ export class PausePanel {
     this._touchRows = 0;     // rows a finger's stroke has moved the list, not yet scrolled
     this._lines = new Map(); // url -> picture of a line, for the log
     this._bars = new Map();
+    this._shades = new Map();  // the lamps' gradients (_shade)
     this._tabK = 0;          // how far the tab at the top of the window is out, 0..1
     this._flow = new FlowView();
     this._flowY = 0;         // how far down the flowchart is shown, in pixels; it glides to the scroll's place
@@ -700,12 +710,15 @@ export class PausePanel {
     const hover = this._hover && this._hover.kind === 'key' && this._hover.i === i && !k.disabled;
     const flash = this._flash && this._flash.kind === 'key' && this._flash.i === i;
     const lit = k.lit || flash || (k.page && this._page === k.page);
-    const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
-    let ink = '#2a281c';
-    if (k.disabled) { g.addColorStop(0, '#5b5a48'); g.addColorStop(1, '#4b4a39'); ink = '#3a392c'; }
-    else if (lit) { g.addColorStop(0, '#f3e174'); g.addColorStop(0.45, '#ffff9c'); g.addColorStop(1, '#d4c45c'); ink = '#17140a'; }
-    else if (hover) { g.addColorStop(0, '#c2bc8c'); g.addColorStop(1, '#aaa268'); }
-    else { g.addColorStop(0, '#96926f'); g.addColorStop(1, '#8f8858'); }
+    // The lamp's shading is made once for each lamp and state and kept: a panel that stands still then asks
+    // for the very same picture at every step, and the stage does not draw it again (paint-record.js).
+    const look = k.disabled ? 'off' : lit ? 'lit' : hover ? 'hover' : 'idle';
+    const ink = { off: '#3a392c', lit: '#17140a', hover: '#2a281c', idle: '#2a281c' }[look];
+    const g = this._shade(`lamp:${look}:${r.y}:${r.h}`, () => {
+      const made = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+      LAMP_SHADES[look].forEach(([at, colour]) => made.addColorStop(at, colour));
+      return made;
+    });
     ctx.fillStyle = g;
     ctx.fillRect(r.x, r.y, r.w, r.h);
     // the housing's shade along the top and the left of the lamp
@@ -718,13 +731,26 @@ export class PausePanel {
       ctx.globalCompositeOperation = 'lighter';
       const cx = r.x + r.w / 2;
       const cy = r.y + r.h / 2;
-      const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 44);
-      glow.addColorStop(0, 'rgba(255, 236, 130, 0.30)');
-      glow.addColorStop(1, 'rgba(255, 236, 130, 0)');
+      const glow = this._shade(`glow:${cx}:${cy}`, () => {
+        const made = ctx.createRadialGradient(cx, cy, 4, cx, cy, 44);
+        made.addColorStop(0, 'rgba(255, 236, 130, 0.30)');
+        made.addColorStop(1, 'rgba(255, 236, 130, 0)');
+        return made;
+      });
       ctx.fillStyle = glow;
       ctx.fillRect(cx - 46, cy - 30, 92, 60);
       ctx.restore();
     }
+  }
+
+  /** A gradient by name, made the first time it is asked for. */
+  _shade(key, make) {
+    let g = this._shades.get(key);
+    if (!g) {
+      g = make();
+      this._shades.set(key, g);
+    }
+    return g;
   }
 
   /**
@@ -769,7 +795,7 @@ export class PausePanel {
 
   /** The flowchart's page over the whole window: the screen's dark and its frame, the chart, the scroll bar. */
   _paintFull(ctx) {
-    if (!this._art.gridFull) this._art.gridFull = this._makeGrid(FULL.w, FULL.h, 14);
+    if (!this._art.gridFull) this._art.gridFull = stable(this._makeGrid(FULL.w, FULL.h, 14));
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -997,7 +1023,7 @@ export class PausePanel {
       g.drawImage(this._art.sel, sx, BAR.rows[which], sw, BAR.h, at, 0, sw, BAR.h);
       at += sw;
     }
-    this._bars.set(key, c);
+    this._bars.set(key, stable(c));
     return c;
   }
 
@@ -1020,7 +1046,8 @@ export class PausePanel {
       if (document.fonts && document.fonts.load) await document.fonts.load(`700 20px ${SERIF}`).catch(() => {});
       if (this._artP !== p) return this._artP;
       const chassis = this._makeChassis(p2);
-      this._art = { p1, sel, chassis, tab: this._makeTab(chassis), grid: this._makeGrid(), stripes: this._makeStripes() };
+      // each is drawn in full here and not drawn on again
+      this._art = { p1, sel, chassis: stable(chassis), tab: stable(this._makeTab(chassis)), grid: stable(this._makeGrid()), stripes: stable(this._makeStripes()) };
       return this._art;
     })();
     this._artP = p;

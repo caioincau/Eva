@@ -10,6 +10,7 @@
  * comes out half a pixel soft and half a pixel right of and below where a canvas would put it. `_drawQuad`
  * reproduces that for every flat picture; the layers the title screen tilts are drawn with WebGL.
  */
+import { PaintRecord, stable } from './paint-record.js';
 import { StageCore, FRAME_MS, VIEW_W, PIC_H, WIN_H, LINE_BITMAP_H, PICTURE_SET } from './stage-core.js';
 import { fontFamily, fontWeight, JAPANESE } from './fonts.js';
 import { QuadGL, M } from './gl-quads.js';
@@ -25,6 +26,7 @@ import { DecodedCache } from './decoded-cache.js';
 import { at, archiveOf, tierOf } from './site.js';
 import { layoutPoint, layoutRect } from './orientation.js';
 
+const REDRAW_MS = 4000;         // a frame that has not changed is still drawn again this often (_paint)
 const MAX_STEPS_PER_PAINT = 18;  // a quarter of a second of catching up, then time is dropped
 // Decoded pictures and films kept, in bytes (decoded-cache.js): about 70 of the largest pictures, and many more
 // of the usual 1024 x 554 ones, faces and lines
@@ -187,7 +189,19 @@ export class StageRenderer extends StageCore {
     frame.addEventListener('mousemove', (e) => { this._mouse = this._toCanvas(e); });
     frame.addEventListener('mousedown', (e) => { this._mouse = this._toCanvas(e); });
     frame.addEventListener('mouseleave', () => { this._mouse = { x: -1, y: -1 }; });
-    if (sceneCanvas && typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this._layout()).observe(frame);
+    // what each canvas was last asked to show (paint-record.js), and whether it may no longer show it
+    this._record = new PaintRecord(this.ctx);
+    this._sceneRecord = this.sceneCtx ? new PaintRecord(this.sceneCtx) : null;
+    this._stale = true;
+    this._fullAt = 0;          // when a frame was last drawn whatever it was (REDRAW_MS)
+    const redraw = () => { this._stale = true; };
+    // the same letters look different once their font is in, and a canvas the browser took away comes back
+    // empty: so may one on a page that was out of sight, or whose window changed its size
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', redraw);
+    for (const c of [canvas, sceneCanvas]) if (c) c.addEventListener('contextrestored', redraw);
+    document.addEventListener('visibilitychange', redraw);
+    window.addEventListener('pageshow', redraw);
+    if (sceneCanvas && typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { redraw(); this._layout(); }).observe(frame);
 
     this._last = performance.now();
     this._acc = 0;
@@ -200,6 +214,7 @@ export class StageRenderer extends StageCore {
   setLanguage(lang) {
     if (lang === this.lang) return;
     this.lang = lang;
+    this._stale = true; // the same letters may be other glyphs in another language
     this.select02.relang();
     this.album.relang();
     this.savePanel.relang();
@@ -584,6 +599,7 @@ export class StageRenderer extends StageCore {
     if (family === this._family) return;
     this._family = family;
     this._fontKey = family ? key : 'original';
+    this._stale = true;
     if (this.menu) this.menu.geom = null;   // the window is as wide as its widest text
     const t = this.subtitleText;
     if (t && t.main) this.showSubtitleText(t.main, t.secondary);
@@ -817,7 +833,7 @@ export class StageRenderer extends StageCore {
     for (let i = 3; i < d.data.length; i += 4) d.data[i] = R.alpha;
     x.putImageData(d, R.x, R.y);
     this._menuArtOf = img;
-    this._menuArtCanvas = c;
+    this._menuArtCanvas = stable(c);
     return c;
   }
 
@@ -870,7 +886,7 @@ export class StageRenderer extends StageCore {
     this._menuStrip(x, art, MENU.cols, MENU.rows.top, H, 0, g.tiles);
     for (let i = 0; i < g.n; i++) this._menuStrip(x, art, MENU.cols, MENU.rows.mid, H, (i + 1) * H, g.tiles);
     this._menuStrip(x, art, MENU.cols, MENU.rows.bottom, H, (g.n + 1) * H, g.tiles);
-    return c;
+    return stable(c);
   }
 
   /** One of the two bars, as wide as the window. */
@@ -880,7 +896,7 @@ export class StageRenderer extends StageCore {
     c.width = g.w;
     c.height = MENU.barH;
     this._menuStrip(c.getContext('2d'), art, MENU.barCols, MENU.bars[which], MENU.barH, 0, g.tiles);
-    g.bars[which] = c;
+    g.bars[which] = stable(c);
     return c;
   }
 
@@ -1093,12 +1109,12 @@ export class StageRenderer extends StageCore {
   // ---------------------------------------------------------------- painting
 
   _paint() {
-    const top = this.ctx;
     // In the wide layout, while the band's cover is on, the picture goes to its own canvas, which the page
     // shows enlarged, and the game's window above it is left clear where nothing is drawn.
     const split = !!(this.wide && this.sceneCtx && !this.coverHidden);
     if (split !== this._split) {
       this._split = split;
+      this._stale = true;
       this._layout();
     }
     // the pause panel's flowchart takes the whole window: the enlarged picture round it goes too
@@ -1107,7 +1123,26 @@ export class StageRenderer extends StageCore {
       this._covered = covered;
       this.sceneCanvas.style.visibility = covered ? 'hidden' : '';
     }
-    const ctx = split ? this.sceneCtx : top;
+    // The frame is written down first, and drawn only where it differs from the one the canvas shows
+    // (paint-record.js): a scene that stands still is not drawn again at every step.
+    // Every few seconds it is drawn whatever it is: a browser that emptied a canvas without saying so shows
+    // the frame again by then. Not more often: once a second cost about a fifth more than not at all.
+    const now = performance.now();
+    const stale = this._stale || now - this._fullAt >= REDRAW_MS;
+    this._stale = false;
+    if (stale) this._fullAt = now;
+    const top = this._record.begin();
+    const ctx = split ? this._sceneRecord.begin() : top;
+    try {
+      this._paintOn(top, ctx, split);
+    } finally {
+      this._record.end(stale);
+      if (split) this._sceneRecord.end(stale);
+    }
+  }
+
+  /** The frame: the picture on `ctx`, everything else on `top`, which is `ctx` itself unless `split`. */
+  _paintOn(top, ctx, split) {
     top.globalAlpha = 1;
     top.globalCompositeOperation = 'source-over';
     top.imageSmoothingEnabled = true;
@@ -1212,7 +1247,7 @@ export class StageRenderer extends StageCore {
       const x = c.getContext('2d');
       x.fillStyle = color === 'white' ? '#fff' : '#000';
       x.fillRect(0, 0, VIEW_W, PIC_H);
-      this._solids.set(color, c);
+      this._solids.set(color, stable(c));
     }
     return c;
   }
@@ -1410,7 +1445,7 @@ export class StageRenderer extends StageCore {
     x.shadowBlur = LINE_EDGE.blur;
     x.shadowOffsetX = c.width;
     for (let i = 0; i < LINE_EDGE.passes; i++) x.drawImage(img, pad - c.width, pad);
-    this._edges.set(img, c);
+    this._edges.set(img, stable(c));
     return c;
   }
 
