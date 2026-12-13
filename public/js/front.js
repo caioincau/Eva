@@ -2,7 +2,7 @@
  * The page the port opens on. A browser lets a page make sound only after a click, so the game cannot start
  * the moment the page opens as the original does on launch; this page is where that click is made. It has
  * three tabs: what the port is (About), the port's apps (Download; left out inside an app) and Play, where the language is chosen and the
- * game is started.
+ * game is started. A fourth box beside them is a link to the port of the second game, Girlfriend of Steel 2nd.
  *
  * It is dressed as the game's title screen and panels. The ground, the lettering and the copyright line are
  * the title's own pictures (BG02, BG02tl01, BG02tl02, BG02COPY), read from the game's files like
@@ -25,6 +25,8 @@ const LANGS = ['en', 'ru', 'es', 'ja'];
 const LANG_NAMES = { en: 'English', ru: 'Русский', es: 'Español', ja: '日本語' };
 const REPO = 'https://github.com/waifwu/Eva';
 const REPO_TEXT = 'github.com/waifwu/Eva';
+// The port of the second game, Girlfriend of Steel 2nd: a site of its own, which links back to this one.
+const SECOND = 'https://second.ayanami.date/';
 // The port's apps, each a file of the newest release under a name that stays the same from release to
 // release (desktop/, android/), so that its address here starts the download of the newest one.
 const RELEASE = `${REPO}/releases/latest/download`;
@@ -69,6 +71,7 @@ const WORDS = {
     title: { main: 'Neon Genesis Evangelion: Girlfriend of Steel', se: 'Special Edition', text: 'Neon Genesis Evangelion: Girlfriend of Steel Special Edition' },
     tabsLabel: 'Pages',
     tabs: { about: 'About', download: 'Download', play: 'Play' },
+    second: 'Second Game',
     credits: {
       ru: { title: 'Russian translation', text: 'The Russian subtitles come from the fan translation by:' },
       es: { title: 'Spanish translation', text: 'The Spanish subtitles come from the fan translation by Fansubs of Steel: Masterjuantex translated it from EclipseZeta\'s English, and roxfan edited and rebuilt it.' },
@@ -189,6 +192,7 @@ const WORDS = {
     title: { main: 'Евангелион Нового Поколения: Стальная подружка', se: 'Особое издание', text: 'Евангелион Нового Поколения: Стальная подружка. Особое издание' },
     tabsLabel: 'Разделы',
     tabs: { about: 'Об игре', download: 'Скачать', play: 'Играть' },
+    second: 'Вторая игра',
     credits: {
       ru: { title: 'Русский перевод', text: 'Русские субтитры взяты из любительского перевода команд:' },
       es: { title: 'Испанский перевод', text: 'Испанские субтитры взяты из любительского перевода команды Fansubs of Steel: Masterjuantex перевёл игру с английского перевода EclipseZeta, а roxfan отредактировал и собрал перевод.' },
@@ -308,6 +312,7 @@ const WORDS = {
     title: { main: 'Neon Genesis Evangelion: Girlfriend of Steel', se: 'Special Edition', text: 'Neon Genesis Evangelion: Girlfriend of Steel Special Edition' },
     tabsLabel: 'Páginas',
     tabs: { about: 'Acerca de', download: 'Descargar', play: 'Jugar' },
+    second: 'Segundo juego',
     credits: {
       ru: { title: 'Traducción al ruso', text: 'Los subtítulos en ruso proceden de la traducción de aficionados de:' },
       es: { title: 'Traducción al español', text: 'Los subtítulos en español proceden de la traducción de aficionados de Fansubs of Steel: Masterjuantex la tradujo del inglés de EclipseZeta, y roxfan la editó y recompiló.' },
@@ -426,6 +431,7 @@ const WORDS = {
     title: { main: '新世紀エヴァンゲリオン 鋼鉄のガールフレンド', se: '特別編', text: '新世紀エヴァンゲリオン 鋼鉄のガールフレンド 特別編' },
     tabsLabel: 'ページ',
     tabs: { about: '概要', download: 'ダウンロード', play: 'プレイ' },
+    second: '続編',
     credits: {
       ru: { title: 'ロシア語翻訳', text: 'ロシア語字幕は、次のチームによるファン翻訳です。' },
       es: { title: 'スペイン語翻訳', text: 'スペイン語字幕は、Fansubs of Steel によるファン翻訳です。EclipseZeta の英訳から Masterjuantex が翻訳し、roxfan が編集・再構築しました。' },
@@ -674,7 +680,7 @@ export class FrontPage {
     this._logoToken = 0;
 
     this.tabButtons = {};
-    const tablist = el('div', { class: 'front-tabs', role: 'tablist' });
+    const tablist = el('div', { class: 'front-tablist', role: 'tablist' });
     this.tablist = tablist;
     for (const t of TABS) {
       const b = el('button', {
@@ -686,10 +692,14 @@ export class FrontPage {
       tablist.append(b);
     }
     tablist.addEventListener('keydown', (e) => this._tabKey(e));
+    // The second game's box stands in the row with the tabs and is no tab: it is a link, and goes to that
+    // game's own site. So it is beside the tab list, not in it.
+    const second = el('a', { class: 'front-box front-tab front-second', id: 'front-second', href: SECOND },
+      el('span', { class: 'front-box-label', k: 'second' }));
 
     const head = el('header', { class: 'front-head' },
       title,
-      tablist);
+      el('nav', { class: 'front-tabs' }, tablist, second));
 
     this.panes = {};
     const screen = el('div', { class: 'front-screen' },
