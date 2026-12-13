@@ -1248,8 +1248,7 @@ export class StageRenderer extends StageCore {
       if (this._gl && !this._gl.ok) this._gl = null;
     }
     const gl = this._gl;
-    if (!gl) return;
-    gl.begin();
+    if (!gl || !gl.begin()) return; // none, or taken away for now (gl-quads.js)
     for (const [img, mvp, w, h, alpha] of list) gl.draw(img, mvp, w, h, alpha);
     ctx.drawImage(gl.canvas, 0, 0);
   }

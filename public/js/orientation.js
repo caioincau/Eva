@@ -12,6 +12,7 @@
 const root = document.documentElement;
 const upright = matchMedia('(orientation: portrait)');
 let wholeScreen = false; // a phone's game: the whole screen, until the player turns Full Screen off
+let filledAt = -1e9;     // when a touch last took the game back into the whole screen
 
 /** The part of the page that is turned (styles.css). */
 const turnedPart = () => document.querySelector('.stage-wrapper');
@@ -56,10 +57,21 @@ export function keepWholeScreen(on) {
   if (phone()) wholeScreen = on;
 }
 
+/**
+ * True just after a touch took the game back into the whole screen. The mouse events that touch makes come
+ * next, and where they land on the Full Screen setting, the setting is already what the tap asks for: a
+ * toggle then would take the game out again, or not, by whether the browser was quick about it.
+ */
+export const justFilled = () => performance.now() - filledAt < 700;
+
 // The next touch takes a phone's game back into the whole screen: a touch's end is the first moment a
-// browser allows it again. (The setting's own tap comes after it, as the mouse events a tap makes.)
+// browser allows it again. (The setting's own tap comes after it, as the mouse events a tap makes.) Not
+// where a page cannot have the whole screen at all (an iPhone): there is nothing to go back into.
 window.addEventListener('pointerup', (e) => {
-  if (e.pointerType === 'touch' && wholeScreen && !document.fullscreenElement) fillScreen();
+  if (e.pointerType !== 'touch' || !wholeScreen || document.fullscreenElement) return;
+  if (!wholePart()?.requestFullscreen) return;
+  filledAt = performance.now();
+  fillScreen();
 });
 
 // in the whole screen again (the Full Screen setting, a touch): landscape again

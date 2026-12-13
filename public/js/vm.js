@@ -230,6 +230,7 @@ export class ScriptVM {
     this.skipMode = false;
     this.paused = false;
     this._pauseStartedMs = 0;
+    this._pausedMs = 0;  // all the time spent under the pause menu so far (_playNow)
     // Stopwatch of the original (0x5c2038): 10 ms ticks, counts only after %timer.start, and nothing but
     // %timer.start moves it.
     this.timerStartMs = this.clock.now();
@@ -374,8 +375,10 @@ export class ScriptVM {
   stop() {
     this.runToken++;
     this.running = false;
+    // the pause ends with the run; left set, it would hold the next script's stopwatch
+    if (this._pauseStartedMs > 0) this._pausedMs += this.clock.now() - this._pauseStartedMs;
     this.paused = false;
-    this._pauseStartedMs = 0; // the pause ends with the run; left set, it would hold the next script's stopwatch
+    this._pauseStartedMs = 0;
     this._gapClean = false;
     this.skipMode = false;
     this.onKeyJumpTarget = null;
@@ -397,10 +400,18 @@ export class ScriptVM {
     if (isPaused) {
       this._pauseStartedMs = this.clock.now();
     } else if (this._pauseStartedMs > 0) {
-      // the stopwatch does not count while the pause menu is open
-      this.timerStartMs += this.clock.now() - this._pauseStartedMs;
+      // neither the stopwatch nor a hold counts while the pause menu is open
+      const away = this.clock.now() - this._pauseStartedMs;
+      this.timerStartMs += away;
+      this._pausedMs += away;
       this._pauseStartedMs = 0;
     }
+  }
+
+  /** The clock without the time spent under the pause menu: what a hold counts by. */
+  _playNow() {
+    const now = this.clock.now();
+    return now - this._pausedMs - (this._pauseStartedMs > 0 ? now - this._pauseStartedMs : 0);
   }
 
   _clearWaiters() {
@@ -412,9 +423,9 @@ export class ScriptVM {
   /**
    * Starts a script. `boot` is the program's own start (start.txt): nothing is prepared for it. Otherwise
    * it is this port entering a scene directly, which first puts the stage in the state the title script
-   * leaves behind.
+   * leaves behind; `vars` are variables set on top of the (reset) ones.
    */
-  async startScript(scriptName, startLabel = '', resetVars = false, { boot = false } = {}) {
+  async startScript(scriptName, startLabel = '', resetVars = false, { boot = false, vars = null } = {}) {
     this.stop();
     const token = this.runToken;
     if (resetVars) {
@@ -427,6 +438,8 @@ export class ScriptVM {
       this.location = '';
       this.sceneTitle = '';
     }
+    // what the scripts before this one would have left set, for a scene entered directly
+    if (vars) Object.assign(this.vars, vars);
     this.callStack = [];
     this.pendingSelects = [];
     this.pendingCmnd = this._emptyCmnd();
@@ -585,19 +598,21 @@ export class ScriptVM {
    * it. The original's periods come from one free-running timer, so a hold that follows another one starts
    * on the period the first ended on. Here every hold polls on its own, so the time a poll came late (or
    * early) is carried into the next hold; otherwise a run of holds would drift by a few ms each.
+   * The time is read without the pause menu's (_playNow): the poll stands still under the menu, and the first
+   * one after it would else take the whole pause off the hold.
    */
   async _hold(ms, token, clickEnds = false, until = null) {
     if (ms <= 0) return 'time';
     const HALF = TIMER_PERIOD_MS / 2;
-    let last = this.clock.now();
+    let last = this._playNow();
     let left = Math.ceil(ms / TIMER_PERIOD_MS) * TIMER_PERIOD_MS;
     const off = this._holdEnd === undefined ? NaN : last - this._holdEnd; // how late this hold starts
     if (Math.abs(off) < TIMER_PERIOD_MS) left -= off;
     this._holdEnd = undefined;
     let cut = false;
     const reason = await this._waitFor(() => {
-      const now = this.clock.now();
-      if (!this.paused) left -= now - last;
+      const now = this._playNow();
+      left -= now - last;
       last = now;
       if (left > HALF && until && until()) cut = true;
       return left <= HALF || cut;
@@ -655,6 +670,18 @@ export class ScriptVM {
       if (x.op === 'dialogue') return true;
       if (x.op === 'nop') continue;
       if (x.op !== 'cmd' || !SILENT_GAP.test(x.cmd)) return false;
+    }
+    return false;
+  }
+
+  /** From here, nothing but faces up to a %timer.wait / .delta: the silence the recording has after a line. */
+  _faceGapAhead() {
+    const ins = this.script?.instructions || [];
+    for (let i = this.pc; i < ins.length && i < this.pc + 24; i++) {
+      const x = ins[i];
+      if (x.op === 'nop') continue;
+      if (x.op !== 'cmd' || !SILENT_GAP.test(x.cmd)) return false;
+      if (x.cmd === '%timer.wait' || x.cmd === '%timer.delta') return true;
     }
     return false;
   }
@@ -756,7 +783,8 @@ export class ScriptVM {
             // hold early (0x4273b6, sub_00456c40).
             const periods = ins.flag > 0 ? ins.flag * 10 : 100;
             await this._hold(this.skipMode ? 20 : periods * TIMER_PERIOD_MS, token, true);
-            if (this.timingMode === 'click') hadRecentDialogue = false;
+            // the wait after it is still the line's where only its face closes in between: a click ends that too
+            if (this.timingMode === 'click') hadRecentDialogue = this._faceGapAhead();
           }
           continue;
         }
@@ -1406,7 +1434,8 @@ export class ScriptVM {
           return false;
         }
       }
-      await this._hold(this.skipMode ? 20 : n * TICK_MS, token, false);
+      // With Click pacing the line before it is held by this wait (_loop), so a click ends it as it ends a line
+      await this._hold(this.skipMode ? 20 : n * TICK_MS, token, this.timingMode === 'click' && hadRecentDialogue);
       return false;
     }
 

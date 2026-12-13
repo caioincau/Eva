@@ -93,6 +93,32 @@ export class QuadGL {
     this.gl = gl;
     this.ok = !!gl;
     if (!gl) return;
+    // A browser may take the context away (a phone's page out of sight, the graphics driver starting anew)
+    // and gives it back empty: the program, the buffer and every texture are then made again. Until it is
+    // back nothing is drawn.
+    this.lost = false;
+    this.canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault(); // without this the context is never given back
+      this.lost = true;
+    });
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      try {
+        this._setup();
+        this.lost = false;
+      } catch { /* stays lost */ }
+    });
+    try {
+      this._setup();
+    } catch (err) {
+      if (!gl.isContextLost()) throw err;
+      this.lost = true; // made while there was none to have: set up when it is given
+    }
+  }
+
+  /** The program, the quad and the render states: all a context holds, so all a context given back needs. */
+  _setup() {
+    const gl = this.gl;
+    const { width, height } = this;
     const sh = (type, src) => {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);
@@ -146,13 +172,16 @@ export class QuadGL {
     return t;
   }
 
+  /** Clears the canvas for a frame's quads; false while there is no context to draw with. */
   begin() {
     const gl = this.gl;
+    if (this.lost || gl.isContextLost()) return false;
     gl.viewport(0, 0, this.width, this.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clearDepth(1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this.used = false;
+    return true;
   }
 
   /**

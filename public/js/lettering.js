@@ -250,6 +250,17 @@ function withClearColours(c, img) {
 }
 
 let readGl;
+let readGlIdle = null;
+// The context is there for a handful of pictures, read when a language is first shown: it is let go a while
+// after the last one, and made again when the next is read.
+const READ_GL_KEEP_MS = 10000;
+
+function letReadGlGo() {
+  readGlIdle = null;
+  const gl = readGl;
+  readGl = undefined;
+  try { gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* gone already */ }
+}
 
 /**
  * The straight-alpha pixels of the bitmap `img`, colours under alpha 0 included, read back through WebGL (a
@@ -257,9 +268,14 @@ let readGl;
  */
 function straightPixels(img) {
   try {
-    if (readGl === undefined) readGl = document.createElement('canvas').getContext('webgl', { premultipliedAlpha: false }) || null;
+    // one the browser took away (a phone's page out of sight) is not waited for: a new one is made
+    if (readGl === undefined || (readGl && readGl.isContextLost())) {
+      readGl = document.createElement('canvas').getContext('webgl', { premultipliedAlpha: false }) || null;
+    }
     const gl = readGl;
     if (!gl || gl.isContextLost()) return null;
+    clearTimeout(readGlIdle);
+    readGlIdle = setTimeout(letReadGlGo, READ_GL_KEEP_MS);
     const tex = gl.createTexture();
     const fb = gl.createFramebuffer();
     try {

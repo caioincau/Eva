@@ -471,9 +471,11 @@ export class AlbumPanel {
    */
   relang() {
     const gen = this._artGen;
+    const lang = this.host.lang; // L pressed again before the pictures are in: the last language's count
     Promise.all([this.host.loadArt('album1'), this.host.loadArt('msg0001')]).then(([album1, msg]) => {
-      if (gen !== this._artGen || !this.art) return;
-      this.art = { ...this.art, album1: album1 || this.art.album1, msg };
+      if (gen !== this._artGen || !this.art || this.host.lang !== lang) return;
+      // a picture that did not come leaves the one there is
+      this.art = { ...this.art, album1: album1 || this.art.album1, msg: msg || this.art.msg };
       if (album1) {
         this.panelBase = this._bakeWindows(album1);
         this.panelArt = this.loadedPage > 0 ? this._bakeDigits(this.loadedPage) : null;
@@ -793,8 +795,10 @@ export class AlbumPanel {
       return;
     }
     if (pv && pv.closing) {
-      // a page or thumbnail click made while the picture shrinks is thrown away
+      // a page or thumbnail click made while the picture shrinks is thrown away, and the slots it put to
+      // sleep wake again (they would stay dead until the album is opened again)
       this.result = null;
+      this.slotsDead = false;
       return;
     }
     if (this.result === null) return;

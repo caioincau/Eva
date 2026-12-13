@@ -15,13 +15,13 @@ import { ScriptVM } from './vm.js';
 import { Prefetcher } from './prefetch.js';
 import { ALBUM_NAMES, SAVE_PLACES, SAVE_PLACES_EN } from './panel-data.js';
 import { albumIndex } from './panel-album.js';
-import { buildChoices, routeOf, planOf } from './flow.js';
+import { buildChoices, routeOf, planOf, givenPlan, PLAN_GIVEN } from './flow.js';
 import { wayOn } from './hint.js';
 import { FrontPage } from './front.js';
 import { FONT_KEYS, fontFamily, fontWeight } from './fonts.js';
 import { at } from './site.js';
 import { isPatchLang } from './asset-paths.js';
-import { holdLandscape, keepWholeScreen } from './orientation.js';
+import { holdLandscape, keepWholeScreen, justFilled } from './orientation.js';
 import { setIcon } from './icon.js';
 
 const STORAGE_SETTINGS = 'gos_se_web_settings_v1';
@@ -323,7 +323,8 @@ function notePicksFrom(vars) {
   const route = routeOf(vars, blocks);
   for (const [key, item] of Object.entries(route)) if (flowWait(key) && Number.isInteger(item)) changed = notePick(key, item) || changed;
   for (const block of blocks) {
-    if (!block.places) continue;
+    // a plan the game was given (a chapter opened from the list) is not one the player picked
+    if (!block.places || vars[PLAN_GIVEN]) continue;
     planOf(block, route, vars).forEach((place, stop) => {
       if (place < 0) return;
       for (const w of block.waits) {
@@ -781,7 +782,10 @@ function teardown() {
   stageToast.hidden = true;
 }
 
-/** Exit: the original ends at once, without asking. A page can only close itself if a script opened it. */
+/**
+ * Exit: the original ends at once, without asking. A page can only close itself if a script opened it; the
+ * Android app closes itself when asked (android/), its page having no way to be loaded again.
+ */
 function quitGame() {
   if (endMovie) endMovie();
   stage.pause.abort();
@@ -792,8 +796,11 @@ function quitGame() {
   stage.resetAll();
   state.currentDialogue = null;
   state.ended = true;
+  keepWholeScreen(false); // a phone's next touch would else take the ended game back into the whole screen
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  window.close();
+  const app = window.GirlfriendOfSteelApp;
+  if (app && app.exit) app.exit();
+  else window.close();
   showToast(t('ended'), 0);
 }
 
@@ -830,6 +837,8 @@ function setFullScreen(on) {
 }
 
 function toggleFullScreen() {
+  // on a phone, the tap's own touch has just taken the game back into the whole screen (orientation.js)
+  if (justFilled()) return;
   setFullScreen(!document.fullscreenElement);
 }
 
@@ -877,7 +886,9 @@ function dropPause() {
 async function replayMovie() {
   movieHeld = true;
   syncPauseState();
+  audio.holdMusic(true); // the pause panel leaves the music playing; the movie has its own
   await playOpeningMovie();
+  audio.holdMusic(false);
   movieHeld = false;
   syncPauseState();
 }
@@ -889,7 +900,9 @@ async function jumpToChapter(ch) {
   state.started = true;
   // a chapter opened from the list starts as it would in the middle of a game, lines already shown
   if (!stage.subtitleSeenH) stage.subtitleSeenH = LINE_BITMAP_H;
-  await vm.startScript(ch.id, ch.label === '0,0' ? '' : ch.label, true);
+  // past the date's planning, the game has a plan: the date and what looks back on it go by it
+  const planned = (storyPlace(ch.id)?.n ?? -1) > (storyPlace('ava025b')?.n ?? Infinity);
+  await vm.startScript(ch.id, ch.label === '0,0' ? '' : ch.label, true, { vars: planned ? givenPlan() : null });
 }
 
 /** From the flowchart: the game as it was when the choice's window last opened, the window open again. */
@@ -939,8 +952,7 @@ function exportSaves() {
   // and writes it (android/).
   const app = window.GirlfriendOfSteelApp;
   if (app && app.saveFile) {
-    app.saveFile(name, 'application/json', text);
-    stage.pause.note(t('exported'));
+    app.saveFile(name, 'application/json', text); // the app says when the file is written (appsaved, below)
     return;
   }
   const blob = new Blob([text], { type: 'application/json' });
@@ -1396,6 +1408,9 @@ function bindEvents() {
     stage.pause.refresh();
     vm.settingsChanged();
   });
+  // The Android app has written the save file where the player said (exportSaves); nothing is said when the
+  // player picked no place, and the app itself says when the file could not be written (android/).
+  document.addEventListener('appsaved', () => stage.pause.note(t('exported')));
 
   // The pause panel: Esc, or the tab that comes down when the pointer is at the top of the window
   stage.pause.model = pauseModel;
@@ -1698,9 +1713,9 @@ async function init() {
   });
   front.show();
   // Back on a phone, which the Android app passes on as this event (android/): in the game it is Esc, and
-  // on the start page it is left to the app, which then steps aside as Back does.
+  // on the start page, and after Exit Game, it is left to the app, which then steps aside as Back does.
   document.addEventListener('appback', (e) => {
-    if (!front.root.hidden) return;
+    if (!front.root.hidden || state.ended) return;
     e.preventDefault();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', cancelable: true }));
   });

@@ -121,6 +121,10 @@ class Channel {
     this.pausedByMenu = false;
     this.gen = 0;         // goes up with every play and stop; what an older one started is dropped
     this.starting = false; // asked to play, the browser has not been told yet
+    this.loading = false;  // the element's track is being fetched (mediaSource): it starts when it is in
+    this.seekShut = false; // a skip closed the gate, and the element has not come to its new spot yet
+    this.away = false;       // the page is out of sight (setHidden)
+    this.awayHeld = false;   // the element was stopped, or kept from starting, because the page is out of sight
     this.mix = undefined;  // GainNode the channel's sounds feed, holding its level; null without Web Audio
     this.fade = null;      // Fader of that level
     this.elSrc = null;     // where the element plays from (mediaSource), freed when it changes
@@ -133,6 +137,7 @@ class Channel {
     this.loopSrc = null;
     this.loopAt = 0;       // context time the loop source started
     this.loopOffset = 0;   // where in the loop it started, in seconds
+    this.el.addEventListener('seeked', () => this.seekLanded());
   }
 
   /** Routes the element through the channel's level and gate, once. */
@@ -218,6 +223,7 @@ class Channel {
     this.dropLoopSource();
     this.loopBuf = null;
     this.buffered = false;
+    this.seekShut = false;
     this.open();
   }
 
@@ -243,6 +249,8 @@ class Channel {
     this.blocked = false;
     this.pausedByMenu = false;
     this.starting = true;
+    this.loading = false;
+    this.awayHeld = false;
     const url = urlOf(key, arc);
     return new Promise((resolve) => {
       const timer = setTimeout(resolve, START_TIMEOUT_MS + 100);
@@ -258,11 +266,13 @@ class Channel {
   }
 
   async startElement(url, gen, from = 0) {
+    this.loading = true;
     const src = await mediaSource(url);
     if (gen !== this.gen) {
       releaseMediaSource(src);
       return;
     }
+    this.loading = false;
     const el = this.el;
     el.loop = this.loop;
     el.src = src;
@@ -270,7 +280,34 @@ class Channel {
     this.elSrc = src;
     // set before the track has loaded, this is where it starts
     if (from > 0) {
-      try { el.currentTime = from; } catch { /* plays from the start */ }
+      let set = false;
+      try {
+        el.currentTime = from;
+        set = el.readyState > 0 || Math.abs(el.currentTime - from) < 0.01;
+      } catch { /* not before the track is known (older WebKit) */ }
+      // where that is refused, the spot is set once the track's length is known; the element is the channel's
+      // for every track, so a later track's must be left alone
+      if (!set) {
+        el.addEventListener('loadedmetadata', () => {
+          if (gen !== this.gen) return;
+          try { el.currentTime = from; } catch { /* plays from the start */ }
+        }, { once: true });
+      }
+    }
+    // The pause menu came up while the track was fetched, or the page went out of sight: it is loaded and held,
+    // and starts when the menu closes (setPaused) or the page is back (setHidden). The caller is told once it
+    // plays, as below; play() gives up waiting after a while.
+    if (this.away) this.awayHeld = true;
+    if (this.pausedByMenu || this.away) {
+      return new Promise((resolve) => {
+        const done = () => {
+          el.removeEventListener('playing', done);
+          el.removeEventListener('error', done);
+          resolve();
+        };
+        el.addEventListener('playing', done);
+        el.addEventListener('error', done);
+      });
     }
     return new Promise((resolve) => {
       let timer = null;
@@ -295,11 +332,11 @@ class Channel {
       // Into a context the browser has not let start, the track would run unheard: hold it like a refused start.
       this.blocked = true;
       ctx.resume().then(() => {
-        if (gen === this.gen && this.blocked) {
+        if (gen !== this.gen || !this.blocked || this.pausedByMenu || this.away) {
+          done(); // under the pause menu, or out of sight, it stays held, and starts when that is over
+        } else {
           this.blocked = false;
           go();
-        } else {
-          done();
         }
       }, done);
     });
@@ -308,7 +345,8 @@ class Channel {
   startLoop(url, gen) {
     this.buffered = true;
     this.loopOffset = 0;
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    // (not while the page is out of sight: the context stands still until it is back, and the loop with it)
+    if (ctx.state !== 'running' && !this.away) ctx.resume().catch(() => {});
     return loadLoop(url).then((buf) => {
       if (gen !== this.gen) return undefined;
       this.loopBuf = buf;
@@ -339,6 +377,8 @@ class Channel {
     this.blocked = false;
     this.pausedByMenu = false;
     this.starting = false;
+    this.loading = false;
+    this.awayHeld = false;
     this.whenQuiet(() => {
       this.clear();
       try { this.el.currentTime = 0; } catch { /* nothing loaded yet */ }
@@ -365,7 +405,9 @@ class Channel {
     this.level = 0;
     this.apply();
     this.fadeTimer = setInterval(() => {
-      if (!this.isActive()) return; // waits for the play that follows
+      // waits for the play that follows, and for that to be heard: a track still being fetched or decoded,
+      // or held, would else come in at full level
+      if (!this.sounding() || this.away) return;
       this.level = Math.min(1000, this.level + FADE_IN_STEP);
       this.apply(SEGMENT_MS / 1000);
       if (this.level >= 1000) this.dropFade();
@@ -379,20 +421,23 @@ class Channel {
       return;
     }
     this.fadeTimer = setInterval(() => {
-      if (this.pausedByMenu) return;
+      if (this.pausedByMenu || this.away) return;
       this.level = Math.max(0, this.level - FADE_OUT_STEP);
       this.apply(SEGMENT_MS / 1000);
       if (this.level <= 0) this.stop(); // the channel stops itself once silent
     }, SEGMENT_MS);
   }
 
-  /** A track is loaded and has not run out (a track held by the pause menu or by the autoplay block counts). */
+  /**
+   * A track is loaded and has not run out (a track held by the pause menu, by the autoplay block or because the
+   * page is out of sight counts).
+   */
   isActive() {
     if (!this.track) return false;
     if (this.starting || this.buffered) return true;
     if (this.el.error) return false;
     if (this.el.ended) return false;
-    if (this.el.paused) return this.pausedByMenu || this.blocked;
+    if (this.el.paused) return this.pausedByMenu || this.blocked || this.awayHeld;
     return true;
   }
 
@@ -402,21 +447,37 @@ class Channel {
     this.flush();
     if (this.el.ended) return;
     const gen = this.gen;
-    const wasHeard = this.sounding();
     this.whenQuiet(() => {
       if (gen !== this.gen) return;
-      const end = Number.isFinite(this.el.duration) ? this.el.duration : Infinity;
-      try { this.el.currentTime = Math.min(end, this.el.currentTime + seconds); } catch { /* not seekable yet */ }
-      // the gate closed around the jump; it opens once the new spot plays
-      if (wasHeard) this.el.addEventListener('seeked', () => this.open(GATE_S), { once: true });
+      const el = this.el;
+      const end = Number.isFinite(el.duration) ? el.duration : Infinity;
+      try { el.currentTime = Math.min(end, el.currentTime + seconds); } catch { /* not seekable yet */ }
+      // The gate closed around the jump; it opens once the new spot plays. Where no jump was made (nothing
+      // loaded yet, or the track already at its end) there is no new spot to wait for, and it opens now.
+      if (!this.shut || this.pausedByMenu) return; // never closed, or closed by the pause menu, which opens it
+      this.seekShut = true;
+      if (!el.seeking) this.seekLanded();
     });
+  }
+
+  /**
+   * The element has come to the spot a skip sent it to. With a skip made on top of another, only the last
+   * jump opens the gate: the first one's spot is left again at once.
+   */
+  seekLanded() {
+    if (!this.seekShut || this.pending || this.el.seeking) return;
+    this.seekShut = false;
+    if (!this.pausedByMenu) this.open(GATE_S);
   }
 
   setPaused(paused) {
     if (paused) {
       if (!this.track || this.pausedByMenu) return;
       this.flush();
-      if (!this.buffered && (this.el.paused || this.el.ended)) return;
+      // a start still under way (its track being fetched, or held until the player's first click) is held too:
+      // it would else begin under the menu
+      const coming = this.loading || this.blocked || this.awayHeld;
+      if (!this.buffered && !coming && (this.el.paused || this.el.ended)) return;
       this.pausedByMenu = true;
       this.whenQuiet(() => {
         if (this.loopSrc) {
@@ -429,14 +490,50 @@ class Channel {
     } else if (this.pausedByMenu) {
       this.pausedByMenu = false;
       this.flush();
-      if (!this.track) return;
+      if (!this.track || this.loading) return; // a track still being fetched starts by itself (startElement)
       // picked up mid-wave, so the gate opens over a few milliseconds
       if (this.buffered) {
         this.open(GATE_S);
         if (this.loopBuf) this.spin();
+      } else if (this.away) {
+        this.awayHeld = true; // out of sight: it goes on, and its gate opens, when the page is back
       } else {
-        this.el.play().then(() => this.open(GATE_S), () => {});
+        this.resume();
       }
+    }
+  }
+
+  /** Lets a held element go on from where it is. */
+  resume() {
+    const gen = this.gen;
+    this.el.play().then(() => {
+      if (gen !== this.gen) return;
+      this.blocked = false;
+      if (!this.pausedByMenu) this.open(GATE_S);
+    }, (err) => {
+      if (gen !== this.gen || this.pausedByMenu) return;
+      // refused until the player clicks: the click starts it (unlock), and finds the gate open
+      if (err && err.name === 'NotAllowedError') this.blocked = true;
+      this.open(GATE_S);
+    });
+  }
+
+  /**
+   * The page out of sight, and back. The context stands still meanwhile, which silences everything, but an
+   * element keeps its own time: it would play on unheard (and, with no context, heard), so it is stopped where
+   * it is. What the pause menu holds is the menu's to let go.
+   */
+  setHidden(hidden) {
+    if (hidden === this.away) return;
+    this.away = hidden;
+    if (hidden) {
+      this.flush();
+      if (!this.track || this.buffered || this.el.paused || this.el.ended) return;
+      this.awayHeld = true;
+      this.el.pause();
+    } else if (this.awayHeld) {
+      this.awayHeld = false;
+      if (this.track && !this.pausedByMenu && !this.loading && !this.buffered) this.resume();
     }
   }
 }
@@ -456,7 +553,8 @@ export class AudioEngine {
     const unlock = () => {
       const retry = () => {
         for (const ch of Object.values(this.channels)) {
-          if (ch.blocked && ch.track) {
+          // one the pause menu holds starts when the menu closes (setPaused)
+          if (ch.blocked && ch.track && !ch.pausedByMenu && !ch.away) {
             ch.blocked = false;
             ch.el.play().catch(() => { ch.blocked = true; });
           }
@@ -543,8 +641,10 @@ export class AudioEngine {
   /** `sound.StopAndDefault` */
   stopAndDefault() {
     for (const name of ['music', 'se1', 'se2', 'voice']) {
+      // the volume first, and unheard: the stop sets the level once the channel is silent. Set after it, the
+      // level would rise while the sound is still closing.
+      this.channels[name].volume = 1000;
       this.channels[name].stop();
-      this.setDefault(name);
     }
   }
 
@@ -579,15 +679,24 @@ export class AudioEngine {
    */
   setHidden(hidden) {
     const c = ctx;
-    if (!c) return;
     if (hidden) {
-      if (c.state !== 'running') return;
+      // each channel's element is stopped too: it keeps its own time, context or no context
+      for (const ch of Object.values(this.channels)) ch.setHidden(true);
+      if (!c || c.state !== 'running') return;
       this._hidSound = true;
       c.suspend().catch(() => {});
-    } else if (this._hidSound) {
-      this._hidSound = false;
-      c.resume().catch(() => {});
+    } else {
+      if (this._hidSound) {
+        this._hidSound = false;
+        c.resume().catch(() => {});
+      }
+      for (const ch of Object.values(this.channels)) ch.setHidden(false);
     }
+  }
+
+  /** The music held and let go on, where the pause menu's hold is not enough: the opening movie watched again. */
+  holdMusic(held) {
+    this.music.setPaused(held);
   }
 
   /** The pause menu holds everything but the music. */

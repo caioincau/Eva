@@ -23,8 +23,17 @@ const PLACES = [
   { en: /pirate/i, jp: /海賊船/ },
   { en: /yumoto/i, jp: /湯本/ },
 ];
-// The variables the date plan sets, stop by stop.
+// The variables the date plan sets, stop by stop: each to its place's number, 1 to 3 in the order of PLACES
+// (the planning script gives the places those numbers itself, as do the scripts that read the plan).
 const PLAN_VARS = ['デートの行き先始め', 'デートの行き先途中', 'デートの行き先最後'];
+// Set with a plan the player did not make (givenPlan): such a plan is no pick of theirs.
+export const PLAN_GIVEN = 'port.planGiven';
+
+/**
+ * The plan of a game entered past the planning (a chapter opened from the list), as variables: the three places
+ * in the order the planning lists them. Without one the date and what looks back on it find no place to go to.
+ */
+export const givenPlan = () => ({ ...Object.fromEntries(PLAN_VARS.map((name, stop) => [name, stop + 1])), [PLAN_GIVEN]: 1 });
 
 export const FLOW_CHOICES = [
   {
@@ -142,7 +151,9 @@ export function planOf(block, route, vars) {
     if (Number.isInteger(i) && w.items[i]) plan[w.stop] = w.items[i].place;
   }
   PLAN_VARS.forEach((name, stop) => {
-    if (plan[stop] < 0 && vars && vars[name] !== undefined) plan[stop] = placeOf(vars[name], 'jp');
+    if (plan[stop] >= 0 || !vars || vars[name] === undefined) return;
+    const n = Number(vars[name]);
+    plan[stop] = Number.isInteger(n) ? (n >= 1 && n <= PLACES.length ? n - 1 : -1) : placeOf(vars[name], 'jp');
   });
   return plan;
 }

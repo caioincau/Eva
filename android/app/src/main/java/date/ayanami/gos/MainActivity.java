@@ -36,6 +36,9 @@ import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -106,8 +109,13 @@ public class MainActivity extends Activity {
     private Object onBack;
     /** Waiting for a file the player is picking. */
     private ValueCallback<Uri[]> picking;
-    /** Waiting to be written where the player says. */
-    private String writing;
+    /**
+     * Waiting to be written where the player says: a file of the app's own, since the text is long and
+     * Android may start the app's window anew while the player is picking the place.
+     */
+    private File writing() {
+        return new File(getCacheDir(), "save-file-to-write");
+    }
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -507,18 +515,34 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveFile(String name, String type, String text) {
             if (name == null || text == null) return;
+            File kept = writing();
+            try (OutputStream out = new FileOutputStream(kept)) {
+                out.write(text.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException | RuntimeException e) {
+                kept.delete();
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, R.string.save_failed, Toast.LENGTH_LONG).show());
+                return;
+            }
             runOnUiThread(() -> {
                 Intent to = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType(type == null || type.isEmpty() ? "application/octet-stream" : type)
                         .putExtra(Intent.EXTRA_TITLE, name);
                 try {
-                    writing = text;
                     startActivityForResult(to, WRITE_FILE);
                 } catch (ActivityNotFoundException e) {
-                    writing = null;
+                    kept.delete();
                     Toast.makeText(MainActivity.this, R.string.save_failed, Toast.LENGTH_LONG).show();
                 }
             });
+        }
+
+        /**
+         * Exit Game: the app closes, and is gone from the recent apps. A WebView's page cannot close itself
+         * (window.close does nothing here), and what the page shows after Exit cannot be left by any key.
+         */
+        @JavascriptInterface
+        public void exit() {
+            runOnUiThread(MainActivity.this::finishAndRemoveTask);
         }
     }
 
@@ -529,17 +553,33 @@ public class MainActivity extends Activity {
             if (picking != null) picking.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             picking = null;
         } else if (request == WRITE_FILE) {
-            String text = writing;
-            writing = null;
+            File kept = writing();
             Uri to = result == RESULT_OK && data != null ? data.getData() : null;
-            if (text == null || to == null) return; // the player picked no place
+            if (to == null || !kept.isFile()) { // the player picked no place
+                kept.delete();
+                return;
+            }
             new Thread(() -> {
-                try (OutputStream out = getContentResolver().openOutputStream(to, "wt")) {
+                boolean written = false;
+                try (InputStream in = new FileInputStream(kept);
+                     OutputStream out = getContentResolver().openOutputStream(to, "wt")) {
                     if (out == null) throw new IOException("no stream");
-                    out.write(text.getBytes(StandardCharsets.UTF_8));
+                    byte[] part = new byte[65536];
+                    for (int n; (n = in.read(part)) > 0; ) out.write(part, 0, n);
+                    written = true;
                 } catch (IOException | RuntimeException e) {
-                    runOnUiThread(() -> Toast.makeText(MainActivity.this, R.string.save_failed, Toast.LENGTH_LONG).show());
+                    // said below
                 }
+                kept.delete();
+                boolean ok = written;
+                runOnUiThread(() -> {
+                    if (!ok) {
+                        Toast.makeText(MainActivity.this, R.string.save_failed, Toast.LENGTH_LONG).show();
+                    } else if (web != null) {
+                        // only now is the file written: the page says so (main.js, appsaved)
+                        web.evaluateJavascript("document.dispatchEvent(new Event('appsaved'))", null);
+                    }
+                });
             }).start();
         }
     }
@@ -566,7 +606,13 @@ public class MainActivity extends Activity {
                 int at = to == null ? -1 : to.lastIndexOf("/tag/v");
                 if (at < 0) return;
                 String newest = to.substring(at + 6);
-                if (newer(newest, version)) runOnUiThread(() -> tell(newest));
+                if (newer(newest, version)) {
+                    runOnUiThread(() -> tell(newest)); // which notes the day once the player has been told
+                } else {
+                    // asked and answered: not again today. (Without this every start of an app that is up to
+                    // date asked anew.)
+                    kept.edit().putLong("asked", System.currentTimeMillis()).apply();
+                }
             } catch (IOException | RuntimeException e) {
                 // no connection: nothing to tell
             }
