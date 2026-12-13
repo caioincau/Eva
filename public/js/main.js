@@ -645,6 +645,8 @@ function playOpeningMovie() {
     movieOverlay.addEventListener('mousedown', cleanup);
     window.addEventListener('keydown', onKey);
     openingVideo.play().catch(() => {
+      // ended before it had begun (its end stops the start that was asked for): nothing is started in its place
+      if (endMovie !== cleanup) return;
       // a browser that will not start sound yet plays the movie silently
       openingVideo.muted = true;
       openingVideo.play().catch(cleanup);
