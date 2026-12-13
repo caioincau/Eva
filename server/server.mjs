@@ -481,6 +481,13 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
   };
 }
 
+/**
+ * How long a browser may keep a picture (a picture, a face, a film's frame, a line) before it asks again.
+ * A picture has one address for good, so a changed one reaches a player who has been before only after
+ * this long. The static copy sends the same (scripts/build-pages.mjs).
+ */
+export const PICTURE_CACHE = `public, max-age=${30 * 24 * 60 * 60}`;
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -740,7 +747,7 @@ export function startServer(port = PORT) {
           'X-Image-Archive': img.archive,
           'X-Image-Width': String(img.width),
           'X-Image-Height': String(img.height),
-          'Cache-Control': 'public, max-age=86400',
+          'Cache-Control': PICTURE_CACHE,
         });
         res.end(img.data);
         return;
@@ -760,7 +767,7 @@ export function startServer(port = PORT) {
           'X-Image-Archive': img.archive,
           'X-Image-Width': String(img.width),
           'X-Image-Height': String(img.height),
-          'Cache-Control': 'public, max-age=86400',
+          'Cache-Control': PICTURE_CACHE,
         });
         res.end(img.data);
         return;
@@ -795,7 +802,7 @@ export function startServer(port = PORT) {
           res.writeHead(200, {
             'Content-Type': frame.mime,
             'Content-Length': frame.data.length,
-            'Cache-Control': 'public, max-age=86400',
+            'Cache-Control': PICTURE_CACHE,
           });
           res.end(frame.data);
           return;
@@ -817,7 +824,7 @@ export function startServer(port = PORT) {
           'X-Sub-Source': sub.source,
           'X-Image-Width': String(sub.width),
           'X-Image-Height': String(sub.height),
-          'Cache-Control': 'public, max-age=86400',
+          'Cache-Control': PICTURE_CACHE,
         });
         res.end(sub.data);
         return;

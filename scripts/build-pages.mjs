@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSlice } from '../server/decoders.mjs';
-import { createAssetStore, readLinesText, SE_DIR, siteInfo, WEBP_SETS } from '../server/server.mjs';
+import { createAssetStore, PICTURE_CACHE, readLinesText, SE_DIR, siteInfo, WEBP_SETS } from '../server/server.mjs';
 import { stemOf, PATCH_LANGS } from '../public/js/asset-paths.js';
 import { withPreloads } from './page-preloads.mjs';
 
@@ -29,10 +29,17 @@ const SOUND_ARCHIVES = ['voice', 'se', 'music'];
 // The first line of the _headers file: what tells a folder an earlier build made from any other.
 const MARK = '# Made by scripts/build-pages.mjs (npm run build:pages)';
 
+// A rule that matches after another adds its value to the other's, so a narrower rule first takes the
+// header off (the "!" line) and then sets it.
 const HEADERS = `${MARK}
-# The game's pictures and sound, as the port's server sends them
+# The game's pictures, as the port's server sends them
 /g/*
+  Cache-Control: ${PICTURE_CACHE}
+# What says where a film's frames go: a day, so that a corrected one is not waited for as long as a picture
+/g/*.json
+  ! Cache-Control
   Cache-Control: public, max-age=86400
+# The sound
 /s/*
   Cache-Control: public, max-age=86400
 `;
