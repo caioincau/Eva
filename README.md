@@ -26,7 +26,7 @@ A zero-dependency browser port of **Neon Genesis Evangelion: Girlfriend of Steel
 The page opens on three tabs:
 
 - `About`: what the port is, what it adds and how it is built.
-- `Download`: the port as an app for Windows, for macOS and for Android (the links above), each the whole game in one file that plays without a connection. The apps themselves have no such tab.
+- `Download`: the port as an app for Windows, for macOS and for Android (the links above), each the whole game in one file that plays without a connection. The apps have no such page: they open on the game itself, in the device's language.
 - `Play`, where you pick the language and press `Start`.
 
 `#about`, `#download` and `#play` at the end of the address open a tab directly.
@@ -281,7 +281,10 @@ Port extras live in the Pause Panel, drawn on the game canvas from the save pane
 
 ### Start Page
 
-A browser lets a page make sound only after a click, so instead of starting by itself as the original does, the page opens on three tabs, About, Download (not in the apps) and Play, and `Start` on Play is that click ([public/js/front.js](public/js/front.js)).
+A browser lets a page make sound only after a click, so instead of starting by itself as the original does, the page opens on three tabs, About, Download and Play, and `Start` on Play is that click ([public/js/front.js](public/js/front.js)).
+
+- **Not in the apps.** The apps may make sound unasked, so they start as the original does, on the maker logos, with no page before them. The game is in the device's language (Russian, Spanish or Japanese, English for any other) until another is picked in System Settings or the Pause Panel.
+- **In Russian** the game shows the logo of [Evangelion Not End](https://evanotend.com/) first, before the maker logos, for about four seconds; a click or `Space` / `Enter` / `Esc` ends it early ([public/img/evanotend.webp](public/img/evanotend.webp)).
 
 - **Look.** It is dressed as the title screen (its own ground, lettering and copyright line, read from the game's files; the tabs and `Start` are the title menu's boxes with the port's orange light, and `Start` flashes as the title's buttons do) over the Pause Panel's screen (honeycomb, warning-stripe head, capitals, orange line work).
 - **Text.** Its text is set in a plain sans-serif face (Tahoma, Verdana), headings and plates included, which reads more easily than the panel's serif; only the stand-in for the logo, when the logo picture is missing, keeps the serif. It is page text, in English, Russian, Spanish and Japanese: it wraps, scrolls, the GitHub link works and the tabs, language choice and `Start` work from the keyboard.

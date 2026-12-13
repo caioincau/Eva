@@ -229,8 +229,8 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- Back
 
     /**
-     * Back is the page's first: in the game it is Esc (main.js, appback). On the start page the page leaves
-     * it, and the app steps aside as Back does, still running.
+     * Back is the page's first: in the game it is Esc (main.js, appback). After Exit Game the page leaves it,
+     * and the app steps aside as Back does, still running.
      */
     private void back() {
         if (web == null) {

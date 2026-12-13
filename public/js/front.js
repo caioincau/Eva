@@ -17,10 +17,10 @@
  */
 import { panelWords, menuLabel } from './ui-words.js';
 import { letter } from './lettering.js';
-import { at, inApp, staticCopy } from './site.js';
+import { at, staticCopy } from './site.js';
 
-// an app has no Download tab: it is what the tab gives
-const TABS = inApp ? ['about', 'play'] : ['about', 'download', 'play'];
+// the port's apps do not show this page: they open on the game itself (main.js, init)
+const TABS = ['about', 'download', 'play'];
 const LANGS = ['en', 'ru', 'es', 'ja'];
 const LANG_NAMES = { en: 'English', ru: 'Русский', es: 'Español', ja: '日本語' };
 const REPO = 'https://github.com/waifwu/Eva';

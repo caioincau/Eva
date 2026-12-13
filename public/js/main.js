@@ -19,7 +19,7 @@ import { buildChoices, routeOf, planOf, givenPlan, PLAN_GIVEN } from './flow.js'
 import { wayOn } from './hint.js';
 import { FrontPage } from './front.js';
 import { FONT_KEYS, fontFamily, fontWeight } from './fonts.js';
-import { at } from './site.js';
+import { at, inApp } from './site.js';
 import { isPatchLang } from './asset-paths.js';
 import { holdLandscape, keepWholeScreen, justFilled } from './orientation.js';
 import { setIcon } from './icon.js';
@@ -71,6 +71,8 @@ const stageFrame = $('stage-container');
 const frame = document.querySelector('.viewport-frame');
 const movieOverlay = $('movie-overlay');
 const openingVideo = $('opening-video');
+const logoOverlay = $('logo-overlay');
+const logoPicture = $('logo-picture');
 const frontRoot = $('front');
 let front = null;            // the page the port opens on (front.js)
 const stageToast = $('stage-toast');
@@ -650,6 +652,58 @@ function playOpeningMovie() {
   });
 }
 
+// ---- The logo before the game, in Russian ----
+// The port's own: started in Russian, the game shows this logo first, on black, before the maker logos of
+// start.txt. It fades in, stands and fades out; a click or Space / Enter / Esc ends it early, as with the movie.
+const RU_LOGO = { src: '/img/evanotend.webp', fadeMs: 600, standMs: 2600, waitMs: 4000 };
+
+function showRussianLogo() {
+  return new Promise((resolve) => {
+    let over = false;
+    const timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const end = () => {
+      if (over) return;
+      over = true;
+      timers.forEach(clearTimeout);
+      logoOverlay.removeEventListener('mousedown', end);
+      window.removeEventListener('keydown', onKey, true);
+      logoPicture.onload = null;
+      logoPicture.onerror = null;
+      logoPicture.classList.remove('shown');
+      logoOverlay.hidden = true;
+      resolve();
+    };
+    const onKey = (e) => {
+      if (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      end();
+    };
+    const fadeOut = () => {
+      logoPicture.classList.remove('shown');
+      later(end, RU_LOGO.fadeMs);
+    };
+    const fadeIn = () => {
+      if (over) return;
+      logoPicture.onload = null;
+      void logoPicture.offsetWidth; // it is laid out unseen first, so that it fades in
+      logoPicture.classList.add('shown');
+      later(fadeOut, RU_LOGO.fadeMs + RU_LOGO.standMs);
+    };
+    logoPicture.classList.remove('shown');
+    logoOverlay.hidden = false;
+    logoOverlay.addEventListener('mousedown', end);
+    window.addEventListener('keydown', onKey, true);
+    // a picture that does not come is not waited for: the game starts without it
+    logoPicture.onload = fadeIn;
+    logoPicture.onerror = end;
+    later(() => { if (!logoPicture.classList.contains('shown')) end(); }, RU_LOGO.waitMs);
+    logoPicture.src = RU_LOGO.src;
+    if (logoPicture.complete && logoPicture.naturalWidth) fadeIn();
+  });
+}
+
 // ---- Script VM ----
 const vm = new ScriptVM({
   stage,
@@ -760,8 +814,9 @@ const prefetch = new Prefetcher({ vm, stage, lineUrl: linePictureUrl });
 stage.onLoad = (kind, name, extra) => prefetch.took(kind, name, extra);
 
 // ---- Starting, ending, and the port's jumps ----
-/** The program's start: start.txt, from the maker logos on. */
+/** The program's start: start.txt, from the maker logos on; in Russian, the logo of showRussianLogo first. */
 async function bootGame() {
+  if (state.lang === 'ru') await showRussianLogo();
   state.started = true;
   state.ended = false;
   state.script = 'start';
@@ -1682,9 +1737,31 @@ async function init() {
     return p;
   };
 
-  // The original starts with sound the moment it is launched. A browser lets a page make sound only after
-  // the visitor has clicked or pressed a key in it, so the page opens on the start page (front.js), there
-  // while the game's lists come in, and its Start is the click that launches the game.
+  const start = () => bootGame().catch((err) => {
+    console.error('[gos-se-web] Start failed:', err);
+    showToast(`Startup error: ${err.message}`, 0);
+  });
+  // Back on a phone, which the Android app passes on as this event (android/): in the game it is Esc, and
+  // on the start page, and after Exit Game, it is left to the app, which then steps aside as Back does.
+  document.addEventListener('appback', (e) => {
+    if ((front && !front.root.hidden) || state.ended) return;
+    e.preventDefault();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', cancelable: true }));
+  });
+
+  // The original starts with sound the moment it is launched, and so do the port's apps (desktop/, android/),
+  // which let their page make sound unasked: they open on the game itself, in the device's language unless
+  // the player has picked another in the game.
+  if (inApp) {
+    await load();
+    holdLandscape(); // on a phone: landscape, as after Start (orientation.js)
+    start();
+    return;
+  }
+
+  // A browser lets a page make sound only after the visitor has clicked or pressed a key in it, so there
+  // the page opens on the start page (front.js), there while the game's lists come in, and its Start is the
+  // click that launches the game.
   front = new FrontPage(frontRoot, {
     lang: state.lang,
     tab: state.frontTab,
@@ -1705,20 +1782,10 @@ async function init() {
       state.frontTab = 'play';
       saveSettings();
       front.hide();
-      bootGame().catch((err) => {
-        console.error('[gos-se-web] Start failed:', err);
-        showToast(`Startup error: ${err.message}`, 0);
-      });
+      start();
     },
   });
   front.show();
-  // Back on a phone, which the Android app passes on as this event (android/): in the game it is Esc, and
-  // on the start page, and after Exit Game, it is left to the app, which then steps aside as Back does.
-  document.addEventListener('appback', (e) => {
-    if (!front.root.hidden || state.ended) return;
-    e.preventDefault();
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', cancelable: true }));
-  });
   await load();
 }
 
