@@ -160,7 +160,7 @@ const WORDS = {
     play: {
       language: 'Language',
       langs: {
-        en: 'Subtitles from the PSP fan translation, edited',
+        en: 'Subtitles from the PSP fan translation',
         ru: 'Subtitles from the 1997 Russian patch; scenes new in 2006 are skipped',
         es: 'Subtitles from the Spanish patch for the 1997 edition; scenes new in 2006 are skipped',
         ja: 'The original Japanese script',
@@ -280,7 +280,7 @@ const WORDS = {
     play: {
       language: 'Язык',
       langs: {
-        en: 'Субтитры из любительского перевода для PSP, с правками',
+        en: 'Субтитры из любительского перевода для PSP',
         ru: 'Субтитры из русского перевода 1997 года; сцены, добавленные в 2006 году, пропускаются',
         es: 'Субтитры из испанского перевода издания 1997 года; сцены, добавленные в 2006 году, пропускаются',
         ja: 'Оригинальный японский текст',
@@ -401,7 +401,7 @@ const WORDS = {
     play: {
       language: 'Idioma',
       langs: {
-        en: 'Subtítulos de la traducción de aficionados para PSP, editada',
+        en: 'Subtítulos de la traducción de aficionados para PSP',
         ru: 'Subtítulos del parche ruso de 1997; se omiten las escenas nuevas de 2006',
         es: 'Subtítulos del parche español para la edición de 1997; se omiten las escenas nuevas de 2006',
         ja: 'El texto original en japonés',
@@ -521,7 +521,7 @@ const WORDS = {
     play: {
       language: '言語',
       langs: {
-        en: 'PSP版ファン翻訳の英語字幕（編集版）',
+        en: 'PSP版ファン翻訳の英語字幕',
         ru: '1997年のロシア語パッチの字幕（2006年の新しいシーンは省略）',
         es: '1997年版用スペイン語パッチの字幕（2006年の新しいシーンは省略）',
         ja: 'オリジナルの日本語テキスト',
