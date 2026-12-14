@@ -127,6 +127,7 @@ let seFallback = 0;
 let missingAssets = 0;
 let missingLabels = 0;
 
+const lineJp = new Map(); // a line's id -> its Japanese, and the script it was first met in
 for (const [stem, sc] of store.scripts.entries()) {
   if (stem === 'test026cmnd' || stem === 'debug') continue;
 
@@ -144,6 +145,14 @@ for (const [stem, sc] of store.scripts.entries()) {
     if (ins.op === 'dialogue') {
       totalDialogue++;
       assert(store.getSubtitle('en', ins.id), `No English for ${stem}:${ins.lineNo} $${ins.id}`);
+      // A line has one picture and one text, so its id must stand for one Japanese line: where the game's
+      // scripts name a line that says something else, the port names the right one (LINE_ID_FIXES in
+      // server.mjs). The debug script, which no game reaches, words one line its own way.
+      if (stem !== 'debug') {
+        const jp = ins.jp.replace(/[\s\u3000]/g, '');
+        if (!lineJp.has(ins.id)) lineJp.set(ins.id, { jp, stem });
+        else assert.equal(jp, lineJp.get(ins.id).jp, `The line ${ins.id} is one Japanese line in ${lineJp.get(ins.id).stem} and another in ${stem}`);
+      }
       if (store.patchTextBmp.es.map.has(ins.id)) esMatched++;
       if (store.ruTextBmp.map.has(ins.id)) ruMatched++;
       else seFallback++;

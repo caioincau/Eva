@@ -408,6 +408,7 @@ After a click, a silent gap before the next line in which only faces open and cl
 
 - **Two empty waits are cut:** at start-up the opening movie begins once the maker logos have faded to black (the original holds about 4 s more on black), and leaving the album brings the title back as soon as the album has slid away (the original holds 1.5 s on black).
 - **Two album slips of the original are mended:** the mouse wheel zooms a picture about the pointer (the original's zoom slides towards the bottom left after the first step), and clicking a locked thumbnail leaves the other thumbnails working (in the original they stop answering until the album is reopened).
+- **A line slip of the original is mended:** in two exploration scenes of NERV HQ, looking at the escalator that goes up to the surface showed, in English, Russian and Spanish, the line of the one that goes down ("an escalator through the atrium"), as the scripts name that line's picture there; it shows its own line now (`LINE_ID_FIXES` in [server/server.mjs](server/server.mjs)).
 - **The message log** draws every line at one size: a line that takes two rows on screen is no longer shrunk to the height of one.
 
 ## How It Is Built

@@ -65,6 +65,13 @@ const RU_LEFT_IN_JAPANESE = [
   'a223059', 'a28043', 'a28209', 'a390102', 'g06012', 'g06015', 'g07005', 'g07007', 'g11039', 'g19b017',
   'g19c009',
 ];
+// A slip in the game's own scripts, mended: a line that names another line's picture. In game02 and game11,
+// looking at the escalator that goes up has the Japanese of g10018 ("the escalator to the surface") but names
+// g10017, the line of the one that goes down ("through the atrium"), so every language but Japanese showed
+// the wrong line there. game10 names the two rightly. A line's id is used for its picture and text only.
+const LINE_ID_FIXES = [
+  { scripts: ['game02', 'game11'], id: 'g10017', jp: '地上へ向かうエスカレーターだ。', to: 'g10018' },
+];
 const LEFT_IN_JAPANESE = {
   ru: new Set(RU_LEFT_IN_JAPANESE),
   // The Spanish patch was made over the Russian one's files: the same lines are still Japanese in it.
@@ -248,6 +255,12 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
     const raw = readSlice(fd, entry.offset, entry.size);
     const txt = decryptScript(raw);
     const parsed = parseScript(entry.name, txt);
+    for (const fix of LINE_ID_FIXES) {
+      if (!fix.scripts.includes(parsed.stem)) continue;
+      for (const ins of parsed.instructions) {
+        if (ins.op === 'dialogue' && ins.id === fix.id && ins.jp === fix.jp) ins.id = fix.to;
+      }
+    }
     scripts.set(parsed.stem, parsed);
   }
 
