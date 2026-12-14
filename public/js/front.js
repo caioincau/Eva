@@ -74,7 +74,7 @@ const WORDS = {
     tabs: { about: 'About', download: 'Download', play: 'Play' },
     second: 'Second Game',
     credits: {
-      en: { title: 'English translation', text: 'The English subtitles and choices are an edited version of the PSP fan translation by Mugi and xyz. Any mistakes in the edits are this port\'s. Their translation:' },
+      en: { title: 'English translation', text: 'The English subtitles and choices are an edited version of the PSP fan translation by Mugi and xyz. Their translation:' },
       ru: { title: 'Russian translation', text: 'The Russian subtitles come from the fan translation by:' },
       es: { title: 'Spanish translation', text: 'The Spanish subtitles come from the fan translation by Fansubs of Steel: Masterjuantex translated it from EclipseZeta\'s English, and roxfan edited and rebuilt it.' },
     },
@@ -196,7 +196,7 @@ const WORDS = {
     tabs: { about: 'Об игре', download: 'Скачать', play: 'Играть' },
     second: 'Вторая игра',
     credits: {
-      en: { title: 'Английский перевод', text: 'Английские субтитры и варианты выбора: отредактированная версия любительского перевода для PSP, авторы Mugi и xyz. Ошибки в правках на совести этого порта. Их перевод:' },
+      en: { title: 'Английский перевод', text: 'Английские субтитры и варианты выбора: отредактированная версия любительского перевода для PSP, авторы Mugi и xyz. Их перевод:' },
       ru: { title: 'Русский перевод', text: 'Русские субтитры взяты из любительского перевода команд:' },
       es: { title: 'Испанский перевод', text: 'Испанские субтитры взяты из любительского перевода команды Fansubs of Steel: Masterjuantex перевёл игру с английского перевода EclipseZeta, а roxfan отредактировал и собрал перевод.' },
     },
@@ -317,7 +317,7 @@ const WORDS = {
     tabs: { about: 'Acerca de', download: 'Descargar', play: 'Jugar' },
     second: 'Segundo juego',
     credits: {
-      en: { title: 'Traducción al inglés', text: 'Los subtítulos y las opciones en inglés son una versión editada de la traducción de aficionados para PSP de Mugi y xyz. Los errores de la edición son de este port. Su traducción:' },
+      en: { title: 'Traducción al inglés', text: 'Los subtítulos y las opciones en inglés son una versión editada de la traducción de aficionados para PSP de Mugi y xyz. Su traducción:' },
       ru: { title: 'Traducción al ruso', text: 'Los subtítulos en ruso proceden de la traducción de aficionados de:' },
       es: { title: 'Traducción al español', text: 'Los subtítulos en español proceden de la traducción de aficionados de Fansubs of Steel: Masterjuantex la tradujo del inglés de EclipseZeta, y roxfan la editó y recompiló.' },
     },
@@ -437,7 +437,7 @@ const WORDS = {
     tabs: { about: '概要', download: 'ダウンロード', play: 'プレイ' },
     second: '続編',
     credits: {
-      en: { title: '英語翻訳', text: '英語の字幕と選択肢は、Mugi と xyz による PSP 版ファン翻訳を編集したものです。編集による誤りは本移植版の責任です。元の翻訳：' },
+      en: { title: '英語翻訳', text: '英語の字幕と選択肢は、Mugi と xyz による PSP 版ファン翻訳を編集したものです。元の翻訳：' },
       ru: { title: 'ロシア語翻訳', text: 'ロシア語字幕は、次のチームによるファン翻訳です。' },
       es: { title: 'スペイン語翻訳', text: 'スペイン語字幕は、Fansubs of Steel によるファン翻訳です。EclipseZeta の英訳から Masterjuantex が翻訳し、roxfan が編集・再構築しました。' },
     },
