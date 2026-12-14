@@ -90,8 +90,9 @@ const inGame = () => state.started && !state.ended && !FRONT_SCRIPTS.has(state.s
 
 // A line's picture. They are cached for a day, so the number goes up when the server starts making them
 // differently (2: the grey-strip Russian pictures decode, Russian lines are 44 px high like the game's own;
-// 3: the lines the Russian patch left in Japanese come in English). Spanish came after both.
-const SUB_PICTURES = 3;
+// 3: the lines the Russian patch left in Japanese come in English; 4: the English lines are
+// the PSP translation's). Spanish came after 2 and 3.
+const SUB_PICTURES = 4;
 const subtitleUrl = (id) => `/api/sub/${state.lang}/${encodeURIComponent(id)}?v=${SUB_PICTURES}`;
 
 /** The wide layout or the original's: the stage draws by it, and the page places the movie by it. */
@@ -486,8 +487,8 @@ function localizeSpeaker(rawJp) {
 }
 
 /**
- * A command's or a choice's label in the language played, by its English one: Russian has its tables at the
- * top of the translations (`cmnd`, `select`), Spanish under `es`.
+ * A command's or a choice's label in the language played, by the game's English one: Russian has its tables at
+ * the top of the translations (`cmnd`, `select`), Spanish and English under `es` and `en`.
  */
 function localizeLabel(kind, labelEn, labelJp) {
   if (state.lang === 'ja') return labelJp || labelEn;
@@ -506,7 +507,7 @@ function showToast(msg, ms = 2000) {
 }
 
 // ---- The lines' text ----
-// The English, Russian and Spanish lines are pictures in the game. Their text, read from those pictures, is asked for
+// The English, Russian and Spanish lines are shown as pictures, as in the game. Their text is asked for
 // once a font other than the original's is picked, and the lines are then lettered in that font.
 let linesText = null;        // { en, ru, es } once it has come, false if the server has none
 let linesAsked = null;
@@ -550,7 +551,7 @@ function renderCurrentDialogue() {
     stage.showSubtitleText(dlg.jp || '');
     return;
   }
-  // In Russian and Spanish the server falls back to the 2006 English bitmap for scenes the 1997 patch lacks.
+  // In Russian and Spanish the server falls back to the English picture for scenes the 1997 patch lacks.
   const secondary = state.showJpSub && dlg.jp ? dlg.jp : '';
   // a font other than the original's: the line's text in it, the picture only if there is no text
   const text = state.font !== 'original' ? lineText(dlg) : '';

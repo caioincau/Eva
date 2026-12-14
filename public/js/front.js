@@ -41,9 +41,10 @@ const APP_ORDER = /Android/i.test(navigator.userAgent) ? ['android', 'windows', 
   : /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2 ? ['mac', 'windows', 'android']
     : ['windows', 'mac', 'android'];
 // Pictures of the port's three main extras, taken from the port early in the story (Chapters 1 and 2).
-// Whose the fan translations are. Russian: the two sites it came from, by the names they go by. Spanish: the
+// Whose the fan translations are. English: the PSP translation, where its makers publish it. Russian: the two sites it came from, by the names they go by. Spanish: the
 // patch names its makers in its own first lines, which the credit's words repeat; it has no site to link.
 const CREDITS = {
+  en: [{ name: 'github.com/tehmugi/patches_release', href: 'https://github.com/tehmugi/patches_release' }],
   ru: [
     { name: 'Living FLCL', href: 'https://livingflcl.evanotend.com/games/girlfriend-of-steel.html#totop' },
     { name: 'Evangelion Not End', href: 'https://evanotend.com/' },
@@ -73,6 +74,7 @@ const WORDS = {
     tabs: { about: 'About', download: 'Download', play: 'Play' },
     second: 'Second Game',
     credits: {
+      en: { title: 'English translation', text: 'The English subtitles and choices are an edited version of the PSP fan translation by Mugi and xyz. Any mistakes in the edits are this port\'s. Their translation:' },
       ru: { title: 'Russian translation', text: 'The Russian subtitles come from the fan translation by:' },
       es: { title: 'Spanish translation', text: 'The Spanish subtitles come from the fan translation by Fansubs of Steel: Masterjuantex translated it from EclipseZeta\'s English, and roxfan edited and rebuilt it.' },
     },
@@ -120,8 +122,8 @@ const WORDS = {
         { title: 'Skip', text: 'Hold Ctrl to skip. The voice keeps in step, so the scene goes on from where you let go.' },
         { title: 'Quick save and load', text: 'On the Pause Panel\'s lamp keys. A quick load plays the scene on from where it was saved.' },
         { title: 'Log and chapter jump', text: 'Read back past lines, or jump to any chapter or ending you have reached.' },
-        { title: 'Four languages', text: 'English and Japanese from the 2006 edition, Russian and Spanish from fan patches for the 1997 edition. The L key switches at once, the title logo, menus and panels included.' },
-        { title: 'Font', text: 'The lines, the choices and the log are lettered in a sans-serif face; Settings ▸ Font changes it to a serif or rounded one, or to the game\'s own lettering. The English, Russian and Spanish text was read from the game\'s line pictures.' },
+        { title: 'Four languages', text: 'Japanese from the 2006 edition, English from a fan translation of the PSP version, Russian and Spanish from fan patches for the 1997 edition. The L key switches at once, the title logo, menus and panels included.' },
+        { title: 'Font', text: 'The lines, the choices and the log are lettered in a sans-serif face; Settings ▸ Font changes it to a serif or rounded one, or to the game\'s own lettering. The Russian and Spanish text was read from the patches\' line pictures.' },
         { title: 'Pacing', text: 'Voice Sync as in the original, or Click, where a click skips the rest of a line\'s voice.' },
         { title: 'Save files', text: 'Export your saves to a file and import them again.' },
         { title: 'Clean sound', text: 'Played through Web Audio: no pop when a sound stops, and no gap when ambience loops.' },
@@ -158,7 +160,7 @@ const WORDS = {
     play: {
       language: 'Language',
       langs: {
-        en: 'Subtitles from the 2006 Special Edition',
+        en: 'Subtitles from the PSP fan translation, edited',
         ru: 'Subtitles from the 1997 Russian patch; scenes new in 2006 are skipped',
         es: 'Subtitles from the Spanish patch for the 1997 edition; scenes new in 2006 are skipped',
         ja: 'The original Japanese script',
@@ -194,6 +196,7 @@ const WORDS = {
     tabs: { about: 'Об игре', download: 'Скачать', play: 'Играть' },
     second: 'Вторая игра',
     credits: {
+      en: { title: 'Английский перевод', text: 'Английские субтитры и варианты выбора: отредактированная версия любительского перевода для PSP, авторы Mugi и xyz. Ошибки в правках на совести этого порта. Их перевод:' },
       ru: { title: 'Русский перевод', text: 'Русские субтитры взяты из любительского перевода команд:' },
       es: { title: 'Испанский перевод', text: 'Испанские субтитры взяты из любительского перевода команды Fansubs of Steel: Masterjuantex перевёл игру с английского перевода EclipseZeta, а roxfan отредактировал и собрал перевод.' },
     },
@@ -239,8 +242,8 @@ const WORDS = {
         { title: 'Пропуск', text: 'Удерживайте Ctrl. Голос идёт в такт, и сцена продолжается с того места, где вы отпустили клавишу.' },
         { title: 'Быстрое сохранение и загрузка', text: 'На клавишах-лампах панели паузы. Быстрая загрузка продолжает сцену с места сохранения.' },
         { title: 'Журнал и переход по главам', text: 'Перечитывайте прошедшие реплики или переходите к любой главе и концовке, до которой уже дошли.' },
-        { title: 'Четыре языка', text: 'Английский и японский из издания 2006 года, русский и испанский из любительских переводов издания 1997 года. Клавиша L переключает язык сразу, вместе с логотипом, меню и панелями.' },
-        { title: 'Шрифт', text: 'Реплики, варианты выбора и журнал набраны шрифтом без засечек; в «Настройки ▸ Шрифт» можно выбрать шрифт с засечками, округлый или надписи самой игры. Английский, русский и испанский текст прочитан с картинок реплик игры.' },
+        { title: 'Четыре языка', text: 'Японский из издания 2006 года, английский из любительского перевода версии для PSP, русский и испанский из любительских переводов издания 1997 года. Клавиша L переключает язык сразу, вместе с логотипом, меню и панелями.' },
+        { title: 'Шрифт', text: 'Реплики, варианты выбора и журнал набраны шрифтом без засечек; в «Настройки ▸ Шрифт» можно выбрать шрифт с засечками, округлый или надписи самой игры. Русский и испанский текст прочитан с картинок реплик из любительских переводов.' },
         { title: 'Темп', text: '«По озвучке», как в оригинале, или «По клику», когда щелчок обрывает голос реплики.' },
         { title: 'Файлы сохранений', text: 'Сохранения можно выгрузить в файл и загрузить обратно.' },
         { title: 'Чистый звук', text: 'Звук идёт через Web Audio: без щелчка при остановке и без паузы, когда фоновый звук повторяется.' },
@@ -277,7 +280,7 @@ const WORDS = {
     play: {
       language: 'Язык',
       langs: {
-        en: 'Субтитры из Special Edition 2006 года',
+        en: 'Субтитры из любительского перевода для PSP, с правками',
         ru: 'Субтитры из русского перевода 1997 года; сцены, добавленные в 2006 году, пропускаются',
         es: 'Субтитры из испанского перевода издания 1997 года; сцены, добавленные в 2006 году, пропускаются',
         ja: 'Оригинальный японский текст',
@@ -314,6 +317,7 @@ const WORDS = {
     tabs: { about: 'Acerca de', download: 'Descargar', play: 'Jugar' },
     second: 'Segundo juego',
     credits: {
+      en: { title: 'Traducción al inglés', text: 'Los subtítulos y las opciones en inglés son una versión editada de la traducción de aficionados para PSP de Mugi y xyz. Los errores de la edición son de este port. Su traducción:' },
       ru: { title: 'Traducción al ruso', text: 'Los subtítulos en ruso proceden de la traducción de aficionados de:' },
       es: { title: 'Traducción al español', text: 'Los subtítulos en español proceden de la traducción de aficionados de Fansubs of Steel: Masterjuantex la tradujo del inglés de EclipseZeta, y roxfan la editó y recompiló.' },
     },
@@ -359,8 +363,8 @@ const WORDS = {
         { title: 'Saltar', text: 'Mantén pulsado Ctrl para saltar. La voz sigue el paso, así que la escena continúa desde donde sueltas.' },
         { title: 'Guardado y carga rápidos', text: 'En las teclas luminosas del panel de pausa. Una carga rápida reanuda la escena desde donde se guardó.' },
         { title: 'Historial y salto de capítulo', text: 'Relee los textos anteriores o salta a cualquier capítulo o final al que hayas llegado.' },
-        { title: 'Cuatro idiomas', text: 'Inglés y japonés de la edición de 2006, ruso y español de parches de aficionados para la edición de 1997. La tecla L cambia al instante, incluidos el logotipo del título, los menús y los paneles.' },
-        { title: 'Fuente', text: 'Los textos, las elecciones y el historial se muestran en una letra sin serifas; Ajustes ▸ Fuente la cambia por una con serifas o redondeada, o por la rotulación propia del juego. El texto en inglés, ruso y español se leyó de las imágenes de texto del juego.' },
+        { title: 'Cuatro idiomas', text: 'Japonés de la edición de 2006, inglés de una traducción de aficionados de la versión de PSP, ruso y español de parches de aficionados para la edición de 1997. La tecla L cambia al instante, incluidos el logotipo del título, los menús y los paneles.' },
+        { title: 'Fuente', text: 'Los textos, las elecciones y el historial se muestran en una letra sin serifas; Ajustes ▸ Fuente la cambia por una con serifas o redondeada, o por la rotulación propia del juego. El texto en ruso y español se leyó de las imágenes de texto de los parches.' },
         { title: 'Ritmo', text: 'Con las voces, como en el original, o Con clic, donde un clic salta el resto de la voz de una línea.' },
         { title: 'Archivos de guardado', text: 'Exporta tus partidas a un archivo e impórtalas de nuevo.' },
         { title: 'Sonido limpio', text: 'Se reproduce con Web Audio: sin chasquidos cuando un sonido se detiene y sin cortes cuando el ambiente se repite.' },
@@ -397,7 +401,7 @@ const WORDS = {
     play: {
       language: 'Idioma',
       langs: {
-        en: 'Subtítulos de la Special Edition de 2006',
+        en: 'Subtítulos de la traducción de aficionados para PSP, editada',
         ru: 'Subtítulos del parche ruso de 1997; se omiten las escenas nuevas de 2006',
         es: 'Subtítulos del parche español para la edición de 1997; se omiten las escenas nuevas de 2006',
         ja: 'El texto original en japonés',
@@ -433,6 +437,7 @@ const WORDS = {
     tabs: { about: '概要', download: 'ダウンロード', play: 'プレイ' },
     second: '続編',
     credits: {
+      en: { title: '英語翻訳', text: '英語の字幕と選択肢は、Mugi と xyz による PSP 版ファン翻訳を編集したものです。編集による誤りは本移植版の責任です。元の翻訳：' },
       ru: { title: 'ロシア語翻訳', text: 'ロシア語字幕は、次のチームによるファン翻訳です。' },
       es: { title: 'スペイン語翻訳', text: 'スペイン語字幕は、Fansubs of Steel によるファン翻訳です。EclipseZeta の英訳から Masterjuantex が翻訳し、roxfan が編集・再構築しました。' },
     },
@@ -478,8 +483,8 @@ const WORDS = {
         { title: 'スキップ', text: 'Ctrl を押している間スキップ。音声も合わせて進むので、離した所からシーンが続きます。' },
         { title: 'クイックセーブ・ロード', text: 'ポーズパネルのランプキーで。クイックロードはセーブした所からシーンを再開します。' },
         { title: 'ログとチャプタージャンプ', text: '過去の台詞を読み返したり、到達したチャプターやエンディングへ移動できます。' },
-        { title: '4つの言語', text: '英語と日本語は2006年版から、ロシア語とスペイン語は1997年版用のファン翻訳パッチから。L キーでタイトルロゴ・メニュー・パネルも含めてすぐ切り替わります。' },
-        { title: 'フォント', text: '台詞・選択肢・ログはゴシック体で表示されます。設定 ▸ フォントで、明朝・丸ゴシック、またはゲーム本来の文字に切り替えられます。英語・ロシア語・スペイン語の文章は、ゲームの台詞画像から読み取ったものです。' },
+        { title: '4つの言語', text: '日本語は2006年版から、英語はPSP版のファン翻訳から、ロシア語とスペイン語は1997年版用のファン翻訳パッチから。L キーでタイトルロゴ・メニュー・パネルも含めてすぐ切り替わります。' },
+        { title: 'フォント', text: '台詞・選択肢・ログはゴシック体で表示されます。設定 ▸ フォントで、明朝・丸ゴシック、またはゲーム本来の文字に切り替えられます。ロシア語・スペイン語の文章は、パッチの台詞画像から読み取ったものです。' },
         { title: 'テキスト送り', text: 'オリジナルどおりの「ボイス同期」と、クリックで台詞の音声を飛ばせる「クリック送り」。' },
         { title: 'セーブファイル', text: 'セーブデータをファイルに書き出し、また読み込めます。' },
         { title: 'クリアな音', text: 'Web Audio で鳴らすので、音を止めてもプツッと鳴らず、ループする環境音にも切れ目がありません。' },
@@ -516,7 +521,7 @@ const WORDS = {
     play: {
       language: '言語',
       langs: {
-        en: '2006年版「特別編」の英語字幕',
+        en: 'PSP版ファン翻訳の英語字幕（編集版）',
         ru: '1997年のロシア語パッチの字幕（2006年の新しいシーンは省略）',
         es: '1997年版用スペイン語パッチの字幕（2006年の新しいシーンは省略）',
         ja: 'オリジナルの日本語テキスト',

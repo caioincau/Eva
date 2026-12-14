@@ -82,7 +82,7 @@
       "ru": "Хикари"
     },
     "ペンペン": {
-      "en": "Pen-Pen",
+      "en": "Pen Pen",
       "ru": "Пен-Пен"
     },
     "マヤ": {
@@ -110,7 +110,7 @@
       "ru": "Кейта"
     },
     "徳さん": {
-      "en": "Toku-san",
+      "en": "Mr. Toku",
       "ru": "Току-сан"
     },
     "マスター": {
@@ -249,11 +249,11 @@
       "ru": "Ворота Геофронта"
     },
     "テニスコート裏": {
-      "en": "Behind Tennis Court",
+      "en": "Behind the Tennis Court",
       "ru": "За теннисным кортом"
     },
     "トイレ": {
-      "en": "Restroom",
+      "en": "Bathroom",
       "ru": "Туалет"
     },
     "ルノワール": {
@@ -289,7 +289,7 @@
       "ru": "Шкафчики для обуви"
     },
     "中央作戦司令室": {
-      "en": "Central Tactical Control Room",
+      "en": "Command Center",
       "ru": "Центральный командный пункт"
     },
     "二丁目三番": {
@@ -508,7 +508,7 @@
       "openingMovie": "Opening Movie",
       "skipMovie": "Skip Opening [Space / Click]",
       "language": "Language",
-      "langEn": "English (2006 SE)",
+      "langEn": "English",
       "langRu": "Русский (1997 + EN SE scenes)",
       "langJa": "日本語 (Original)",
       "voiceVolume": "Voice Volume",
@@ -555,7 +555,7 @@
       "openingMovie": "Вступительный ролик",
       "skipMovie": "Пропустить ролик [Пробел / Клик]",
       "language": "Язык",
-      "langEn": "English (2006 SE)",
+      "langEn": "English",
       "langRu": "Русский (1997 + EN для сцен SE)",
       "langJa": "日本語 (Оригинал)",
       "voiceVolume": "Громкость голосов",
@@ -602,7 +602,7 @@
       "openingMovie": "オープニングムービー",
       "skipMovie": "スキップ [Space / Click]",
       "language": "言語",
-      "langEn": "English (2006 SE)",
+      "langEn": "English",
       "langRu": "Русский (1997 + SE英語)",
       "langJa": "日本語 (オリジナル)",
       "voiceVolume": "ボイス音量",

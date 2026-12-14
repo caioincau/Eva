@@ -64,24 +64,32 @@ const zdf0 = store.getZdf('C210');
 assert(zdf0 && zdf0.numFrames > 1, 'C210 DFS0 invalid');
 assert.deepEqual(sizeOf(store.getZdfFrame('C210', 1).data), [zdf0.width, zdf0.height], 'C210 frame 1');
 
-// Subtitles: EN (2006 SE), RU shared (1997 BP2), RU new 2006 SE scene (MUST fall back to EN!)
+// Subtitles: EN (lettered by the port), RU shared (1997 BP2), RU new 2006 SE scene (MUST fall back to EN!)
 const subEn = store.getSubtitle('en', 'g01001');
 assert(subEn && subEn.source === 'en');
 sent(subEn, 'EN line g01001');
+assert.equal(subEn.height, 44, 'A line of one row is 44 px high');
+assert.equal(store.getSubtitle('en', 'jb0315').height, 65, 'A line of two rows is 65 px high');
+for (const id of store.enLines.keys()) {
+  // every line can be lettered, and fits: the stage squeezes a picture wider than 756 px
+  const line = store.getSubtitle('en', id);
+  assert(line.width <= 800, `The English line ${id} is ${line.width} px wide`);
+}
 
 const subRuShared = store.getSubtitle('ru', 'g01001');
 assert(subRuShared && subRuShared.source === 'ru');
 sent(subRuShared, 'RU line g01001');
 
-// Spanish (the 1997 patch's BP2 too): a shared line is its own, a 2006 line and one the patch left in Japanese
-// come in English
+// Spanish (the 1997 patch's BP2 too): a shared line is its own, a 2006 line comes in English, and one the
+// patch left in Japanese, which no script shows, not at all
 const subEsShared = store.getSubtitle('es', 'g01001');
 assert(subEsShared && subEsShared.source === 'es' && subEsShared.height === 44, 'ES line g01001');
 sent(subEsShared, 'ES line g01001');
 assert.notDeepEqual(subEsShared.data, subRuShared.data, 'The Spanish line g01001 must not be the Russian one');
-for (const id of ['ja0100', 'a223059']) {
-  const sub = store.getSubtitle('es', id);
-  assert(sub && sub.source === 'en-fallback', `The line ${id} must fall back to EN in Spanish`);
+{
+  const sub = store.getSubtitle('es', 'ja0100');
+  assert(sub && sub.source === 'en-fallback', 'The line ja0100 must fall back to EN in Spanish');
+  assert.equal(store.getSubtitle('es', 'a223059'), null, 'The line a223059 is Japanese in the Spanish patch');
 }
 // Every line shown as a Spanish picture has its text too: with a font other than the original's, a line with
 // no text in its language is lettered in English (main.js, lineText), which must only be the lines that
@@ -90,7 +98,7 @@ for (const id of ['ja0100', 'a223059']) {
   const text = readLinesText();
   assert(text, 'data/lines.json');
   for (const id of store.patchTextBmp.es.map.keys()) {
-    const own = store.getSubtitle('es', id).source === 'es';
+    const own = store.getSubtitle('es', id)?.source === 'es';
     assert.equal(!!text.es[id], own, `The Spanish line ${id}: ${own ? 'a picture with no text' : 'text for a line shown in English'}`);
   }
 }
@@ -135,7 +143,7 @@ for (const [stem, sc] of store.scripts.entries()) {
   for (const ins of sc.instructions) {
     if (ins.op === 'dialogue') {
       totalDialogue++;
-      assert(store.sets.textbmp.map.has(ins.id), `Missing EN textbmp for ${stem}:${ins.lineNo} $${ins.id}`);
+      assert(store.getSubtitle('en', ins.id), `No English for ${stem}:${ins.lineNo} $${ins.id}`);
       if (store.patchTextBmp.es.map.has(ins.id)) esMatched++;
       if (store.ruTextBmp.map.has(ins.id)) ruMatched++;
       else seFallback++;

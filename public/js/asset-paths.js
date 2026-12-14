@@ -51,7 +51,7 @@ export function readSite(json) {
   }
   const sounds = {};
   for (const [arc, s] of Object.entries(json.sounds || {})) sounds[arc] = { ext: s.ext, stems: new Set(s.stems || []) };
-  const lines = { ext: json.lines?.ext || 'webp', en: new Set(json.lines?.en || []) };
+  const lines = { en: new Set(json.lines?.en || []) };
   for (const lang of PATCH_LANGS) lines[lang] = new Set(json.lines?.[lang] || []);
   return { sets, sounds, lines };
 }
@@ -59,7 +59,7 @@ export function readSite(json) {
 /**
  * Where a static copy (`site`, its site.json as readSite gives it) has what the server would answer at `url`, an /api/... address
  * as the page makes it; other addresses are left as they are. Pictures are at /g/<set>/<name>.<ext>, a
- * film's frames at /g/<set>/<name>/<n>.<ext> with its meta.json, the lines at /g/textbmp, /g/ru and /g/es, the
+ * film's frames at /g/<set>/<name>/<n>.<ext> with its meta.json, the lines at /g/en, /g/ru and /g/es, the
  * sound at /s/<archive>/<name>.<ext>, the scripts and the page's data at /data.
  */
 export function staticPath(url, site) {
@@ -110,7 +110,7 @@ export function staticPath(url, site) {
       const [lang, ...id] = rest;
       const stem = stemOf(id.join('/'));
       if (isPatchLang(lang) && site.lines[lang].has(stem)) return `/g/${lang}/${stem}.png`;
-      return site.lines.en.has(stem) ? `/g/textbmp/${stem}.${site.lines.ext}` : MISSING;
+      return site.lines.en.has(stem) ? `/g/en/${stem}.png` : MISSING;
     }
     case 'audio': {
       const stem = stemOf(rest.join('/'));

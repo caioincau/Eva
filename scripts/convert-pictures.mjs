@@ -1,13 +1,12 @@
-// Converts the picture sets the port reads (pictures, films, faces, line pictures, menu art: WEBP_SETS in
+// Converts the picture sets the port reads (pictures, films, faces, menu art: WEBP_SETS in
 // server/server.mjs) to lossless WebP, which keeps every pixel as it is in about a third of the space.
 //
 //   npm run convert-pictures                      writes <game folder>/webp
 //   npm run convert-pictures -- --out <folder>    writes <folder>; start the port with GOS_WEBP_DIR=<folder>
 //
 // Each set becomes one pack of WebP files (<set>.pack), and index.json says where each one is; a film's
-// frames are a WebP each. The line pictures are kept as the page is sent them, black made transparent. The
-// sets are read from where the port reads them: the 1024- and 740-wide ones from the trimmed copy
-// (trim-pictures) when there is one.
+// frames are a WebP each. The sets are read from where the port reads them: the 1024- and 740-wide ones from
+// the trimmed copy (trim-pictures) when there is one.
 //
 // Every WebP is decoded again (dwebp) and must give back its source's pixels byte for byte. Then the port's
 // every lookup of a picture, film or mask must find the same in the copy, and the copy must give back each
@@ -21,7 +20,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { createAssetStore, SE_DIR, WEBP_SETS, WEBP_INDEX, webpDirOf } from '../server/server.mjs';
-import { decodeBp3, decodeDfs, makeSubtitleRgba, readSlice } from '../server/decoders.mjs';
+import { decodeBp3, decodeDfs, readSlice } from '../server/decoders.mjs';
 import { lookups, pictureNames, scriptMasks } from './picture-lookups.mjs';
 
 const PACK = '.pack';
@@ -149,10 +148,8 @@ async function main() {
         };
       } else if (buf.readUInt32LE(0) === 0x88888888 || buf.readUInt32LE(0) === 0x88888899) {
         const img = decodeBp3(buf);
-        const line = set === 'textbmp';
-        const rgba = line ? makeSubtitleRgba(img.width, img.height, img.rgba) : img.rgba;
-        const [offset, size] = put(what, await toWebp(img.width, img.height, rgba, what));
-        entries[i] = { name: e.name, kind: line ? 'line' : 'picture', width: img.width, height: img.height, offset, size };
+        const [offset, size] = put(what, await toWebp(img.width, img.height, img.rgba, what));
+        entries[i] = { name: e.name, kind: 'picture', width: img.width, height: img.height, offset, size };
       } else {
         throw new Error(`${what} is neither a picture nor a film`);
       }

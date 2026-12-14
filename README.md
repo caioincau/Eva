@@ -1,6 +1,6 @@
 # Neon Genesis Evangelion: Girlfriend of Steel — Special Edition (Web Port)
 
-A zero-dependency browser port of **Neon Genesis Evangelion: Girlfriend of Steel Special Edition (2006)** with live **English (2006 SE)**, **Russian** and **Spanish (fan-patch bitmaps made for the 1997 game; the scenes new in the 2006 SE are skipped)**, and **Japanese (original script text)** switching.
+A zero-dependency browser port of **Neon Genesis Evangelion: Girlfriend of Steel Special Edition (2006)** with live **English (an edited version of Mugi and xyz's PSP fan translation)**, **Russian** and **Spanish (fan-patch bitmaps made for the 1997 game; the scenes new in the 2006 SE are skipped)**, and **Japanese (original script text)** switching.
 
 | Where | What |
 | --- | --- |
@@ -89,7 +89,7 @@ To work on the port, or to play from your own copy of the game, run the port's s
   - `~/Downloads/Neon Genesis Evangelion Girlfriend of Steel Special Edition/`, or
   - any directory pointed to by `GOS_SE_DIR`.
 
-The game folder is the one containing `text.idx`/`text.lb5`, `eve2048.*`, `eve1024.*`, `event.*`, `face1024.*`, `film2048.*`, `film1024.*`, `textbmp.*`, `bg02.*`, `music.*`, `se.*`, `voice.*`, etc. `face.*` and `face512.*` are not read.
+The game folder is the one containing `text.idx`/`text.lb5`, `eve2048.*`, `eve1024.*`, `event.*`, `face1024.*`, `film2048.*`, `film1024.*`, `bg02.*`, `music.*`, `se.*`, `voice.*`, etc. `textbmp.*` (the edition's own English lines), `face.*` and `face512.*` are not read.
 
 Parts of it may be replaced by smaller copies: `music`, `se` and `voice` by a converted copy ([Smaller Sound](#smaller-sound-optional)), `eve1024` and `event` by a trimmed one, and every picture set by a lossless WebP copy ([Smaller Pictures](#smaller-pictures-optional)).
 
@@ -142,7 +142,7 @@ npm run trim-pictures
 - **Where.** It reads the game folder the port uses and writes `pictures/` inside it; `-- --out <folder>` writes elsewhere, and the port then needs `GOS_PICTURE_DIR=<folder>`.
 - **Nothing is deleted.** Once it has finished, `eve1024.idx`, `eve1024.lb5`, `event.idx` and `event.lb5` are no longer needed and may be removed by hand, as may `face.idx`, `face.lb5`, `face512.idx` and `face512.lb5`, which the port does not read at all.
 
-**WebP.** Then a second command converts every picture set the port reads (the pictures, films, faces, line pictures and menu art) to lossless WebP, which keeps every pixel as it is, into a `webp` folder the port then reads instead: about 1.85 GB become about 0.63 GB, in about three minutes. It needs `cwebp` and `dwebp` ([libwebp](https://developers.google.com/speed/webp/download), `brew install webp`):
+**WebP.** Then a second command converts every picture set the port reads (the pictures, films, faces and menu art) to lossless WebP, which keeps every pixel as it is, into a `webp` folder the port then reads instead: about 1.85 GB become about 0.63 GB, in about three minutes. It needs `cwebp` and `dwebp` ([libwebp](https://developers.google.com/speed/webp/download), `brew install webp`):
 
 ```bash
 npm run convert-pictures
@@ -152,7 +152,7 @@ npm run convert-pictures
 - **Checked.** Every WebP is decoded again as it is written and must give back its picture's pixels byte for byte; then the port's every lookup of a picture, film or mask is made again on the copy, and the folder is used only if each finds the same as in the sets it was made from (the trimmed copy for `eve1024` and `event` when there is one).
 - **What changes.** The port then sends each picture as it is stored instead of decoding it and making a PNG of it, and lays the scripts' masks over pictures in the page.
 - **Where.** `-- --out <folder>` writes elsewhere, and the port then needs `GOS_WEBP_DIR=<folder>`.
-- **Nothing is deleted.** Once it has finished, the archives it names (`textbmp`, `bg02`, `frame`, `face1024`, `eve2048`, `film1024`, `film2048`, `stafroll`, and the `pictures` folder or `eve1024` and `event`) are no longer needed and may be removed by hand; the port still reads `text.idx` and `text.lb5`.
+- **Nothing is deleted.** Once it has finished, the archives it names (`bg02`, `frame`, `face1024`, `eve2048`, `film1024`, `film2048`, `stafroll`, and the `pictures` folder or `eve1024` and `event`) are no longer needed and may be removed by hand; the port still reads `text.idx` and `text.lb5`.
 
 ## Put It on Cloudflare Pages
 
@@ -162,7 +162,7 @@ Cloudflare Pages serves files and runs no server of the port's, so one command m
 npm run build:pages
 ```
 
-It needs the converted sound and the WebP pictures ([Smaller Sound](#smaller-sound-optional), [Smaller Pictures](#smaller-pictures-optional)). It reads the game folder the port uses (`GOS_SE_DIR` as above) and writes `dist/` in a few seconds: about 9,150 files, 784 MB.
+It needs the converted sound and the WebP pictures ([Smaller Sound](#smaller-sound-optional), [Smaller Pictures](#smaller-pictures-optional)). It reads the game folder the port uses (`GOS_SE_DIR` as above) and writes `dist/` in a few seconds: about 11,950 files, 794 MB.
 
 - `-- --out <folder>` writes elsewhere; the build empties only a folder an earlier build made.
 - It stops if the copy would not fit Pages' limits of 20,000 files of at most 25 MiB each.
@@ -289,7 +289,7 @@ A browser lets a page make sound only after a click, so instead of starting by i
 - **Look.** It is dressed as the title screen (its own ground, lettering and copyright line, read from the game's files; the tabs and `Start` are the title menu's boxes with the port's orange light, and `Start` flashes as the title's buttons do) over the Pause Panel's screen (honeycomb, warning-stripe head, capitals, orange line work).
 - **Text.** Its text is set in a plain sans-serif face (Tahoma, Verdana), headings and plates included, which reads more easily than the panel's serif; only the stand-in for the logo, when the logo picture is missing, keeps the serif. It is page text, in English, Russian, Spanish and Japanese: it wraps, scrolls, the GitHub link works and the tabs, language choice and `Start` work from the keyboard.
 - **About** shows the Flowchart, the Hint page and the wide layout with a picture each, taken from the port in Chapters 1 and 2 ([public/img](public/img)).
-- **Credits.** About and Play name the two sites the Russian translation comes from, [Living FLCL](https://livingflcl.evanotend.com/games/girlfriend-of-steel.html#totop) and [Evangelion Not End](https://evanotend.com/), each a link, and the makers of the Spanish translation as its own first lines name them: Fansubs of Steel (Masterjuantex from EclipseZeta's English, edited and rebuilt by roxfan).
+- **Credits.** About and Play name the makers of the PSP translation the English comes from, with a link to it, the two sites the Russian translation comes from, [Living FLCL](https://livingflcl.evanotend.com/games/girlfriend-of-steel.html#totop) and [Evangelion Not End](https://evanotend.com/), each a link, and the makers of the Spanish translation as its own first lines name them: Fansubs of Steel (Masterjuantex from EclipseZeta's English, edited and rebuilt by roxfan).
 - **Kept.** The language picked there is the game's, and once the game has been started from Play, the page opens on Play next time.
 
 ### Chapter/Ending Jump
@@ -348,7 +348,7 @@ System Settings → Visual Settings, or Pause Panel → Settings → `Font`: `Or
 - **The others** letter the story's text in a face the computer already has (nothing is downloaded): the line, the Japanese line under it, the choice windows and the log.
 - **Placing.** A line is set where its picture would be, at the size the pictures' letters are, broken into one or two rows between words as the pictures are, so the faces above it stay where they were; a choice too long for its window at that size is set smaller so the window stays inside the game window.
 - **Rounded** is Arial Rounded, which comes in bold only and has no Cyrillic, so its English, Russian and Spanish are set bold throughout (the Cyrillic from a plain sans face).
-- **Where the text comes from.** English, Russian and Spanish lines are pictures in the game, so their text comes from [data/lines.json](data/lines.json) (served at `/api/lines`): 3,327 English, 2,807 Russian and 2,886 Spanish lines read from those pictures by OCR, so a few small slips may remain, mostly in Russian. A line it does not have is shown as its picture.
+- **Where the text comes from.** English, Russian and Spanish lines are shown as pictures, so their text comes from [data/lines.json](data/lines.json) (served at `/api/lines`): the 3,327 English lines their pictures are made from, and 2,807 Russian and 2,886 Spanish lines read from the patches' pictures by OCR, so a few small slips may remain, mostly in Russian. A line it does not have is shown as its picture.
 
 The panels, the title and the settings menus keep the game's look.
 
@@ -416,7 +416,7 @@ After a click, a silent gap before the next line in which only faces open and cl
 
 Direct archive streaming & on-the-fly decoding ([server/decoders.mjs](server/decoders.mjs), [server/server.mjs](server/server.mjs)):
 
-- `BP3` 24-bit (`0x88888888`) and 32-bit RGBA (`0x88888899`) images (`eve1024`, `eve2048`, `event`, `face1024`, `bg02`, `frame`, `stafroll`, `textbmp`)
+- `BP3` 24-bit (`0x88888888`) and 32-bit RGBA (`0x88888899`) images (`eve1024`, `eve2048`, `event`, `face1024`, `bg02`, `frame`, `stafroll`)
 - `DFS1` / `DFS0` `.ZDF` multi-frame animations (`film1024`, `film2048`, `event`)
 - pictures are sent as PNG, or as they are stored once converted to WebP ([scripts/convert-pictures.mjs](scripts/convert-pictures.mjs)); AND masks are laid over them in the page ([public/js/and-mask.js](public/js/and-mask.js))
 - Russian and Spanish fan-patch `.BP2` subtitle bitmaps for the 1997 game (`data/ru/` and `data/es/`, each `TEXTBMP.DAT` + `TEXTBMP.TXT`, 2,897 entries)
@@ -425,7 +425,7 @@ Direct archive streaming & on-the-fly decoding ([server/decoders.mjs](server/dec
 
 ### Languages (`EN` / `RU` / `ES` / `日本語`)
 
-- **EN**: Official 2006 Special Edition subtitle bitmaps (`textbmp.lb5`, 3,424 entries).
+- **EN**: the PSP fan translation by Mugi and xyz (v1.01, [tehmugi/patches_release](https://github.com/tehmugi/patches_release)), edited against the Japanese. The text is the `en` part of [data/lines.json](data/lines.json), 3,327 lines; [data/en/edited.json](data/en/edited.json) keeps that translation's wording of every line the port changed, and [data/en/words.json](data/en/words.json) has the choices' and the menu's words. The line pictures are made from the text in the lettering of the 2006 edition's own ([server/en-lines.mjs](server/en-lines.mjs), [data/en/letters.json](data/en/letters.json)), so a line is corrected by editing its text. That edition's English (`textbmp.lb5`) is not used.
 - **RU**: Authentic 1997 Russian patch subtitle bitmaps for all 2,821 shared dialogue occurrences (`RU · 1997 Patch`), while the scenes new in the 2006 Special Edition, which it has no lines for (`ja001`, `ja002`, `ja003`: 518 lines, and the 2 in `ava039b` that lead into `ja003`), are skipped: a load of one goes on to the scene it leads to, and a choice into one is not offered.
 - **ES**: The Spanish fan patch's subtitle bitmaps (Fansubs of Steel) for the same 2,821 occurrences, with the same scenes skipped; its menu and choice words are the patch's own, the panels' and the start page's are the port's ([data/es/translations.json](data/es/translations.json)).
 - **日本語**: Original decrypted 2006 SE script text directly from `text.lb5`.

@@ -201,7 +201,7 @@ const PAN_TABLE = SINE_TABLE.concat(TANGENT_TABLE);
 // How far up, in units of 0.65 px, a trembling film stands on each tick (orbit of sub_00405630, 6 ticks round).
 const FILM_BURE = [2, 1, 0, -1, -1, 0];
 
-// Height of the line bitmaps of the 2006 edition (textbmp). A save from before this height was stored, and
+// Height of a line's picture of one row, as the 2006 edition has them. A save from before this height was stored, and
 // a chapter opened from the port's chapter list, start as a game does that has already shown lines.
 export const LINE_BITMAP_H = 44;
 

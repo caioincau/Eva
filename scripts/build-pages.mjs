@@ -123,8 +123,6 @@ class Output {
   }
 }
 
-const extOf = (mime) => ({ 'image/webp': 'webp', 'image/png': 'png' })[mime] || null;
-
 function main() {
   const out = outDir();
   const store = createAssetStore();
@@ -159,10 +157,10 @@ function main() {
   }
 
   // the pictures and films of every set, as the WebP copy holds them
-  const site = { version: 1, sets: {}, lines: { ext: 'webp', en: [], ...Object.fromEntries(PATCH_LANGS.map((l) => [l, []])) }, sounds: {} };
+  const site = { version: 1, sets: {}, lines: { en: [], ...Object.fromEntries(PATCH_LANGS.map((l) => [l, []])) }, sounds: {} };
   const read = (e, [offset, size] = [e.offset, e.size]) => readSlice(store.fds.get(e.file), offset, size);
   for (const [arc, set] of Object.entries(store.sets)) {
-    if (arc === 'text' || arc === 'textbmp') continue;
+    if (arc === 'text') continue;
     const s = { ext: 'webp', pictures: [], films: [] };
     for (const e of set.list) {
       const stem = stemOf(e.name);
@@ -181,14 +179,11 @@ function main() {
     site.sets[arc] = s;
   }
 
-  // the lines: the game's own English pictures, and the 1997 Russian and Spanish ones where the translation
-  // has the line
-  for (const e of store.sets.textbmp.list) {
-    const stem = stemOf(e.name);
-    if (!safe('textbmp', stem)) continue;
-    const sub = store.getSubtitle('en', stem);
-    if (!sub || extOf(sub.mime) !== site.lines.ext) throw new Error(`The line ${stem} is not a WebP picture`);
-    o.write(`g/textbmp/${stem}.${site.lines.ext}`, sub.data);
+  // the lines: the English ones as the port letters them, and the 1997 Russian and Spanish ones where the
+  // translation has the line
+  for (const stem of store.enLines.keys()) {
+    if (!safe('en', stem)) continue;
+    o.write(`g/en/${stem}.png`, store.getSubtitle('en', stem).data);
     site.lines.en.push(stem);
   }
   for (const lang of PATCH_LANGS) {

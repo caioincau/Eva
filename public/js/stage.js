@@ -607,7 +607,7 @@ export class StageRenderer extends StageCore {
 
   // ---------------------------------------------------------------- subtitle
 
-  /** The line's pre-rendered bitmap (textbmp). */
+  /** The line's picture. */
   async showSubtitleBitmap(url, secondary = '') {
     const token = ++this._subToken;
     this._subLoading = true;

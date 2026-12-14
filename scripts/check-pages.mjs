@@ -107,7 +107,7 @@ for (const n of names) {
 
 // lines: every English one and every Russian and Spanish one, in every language, and one that is not there
 const lineIds = new Set([
-  ...store.sets.textbmp.list.map((e) => e.stem),
+  ...store.enLines.keys(),
   ...Object.values(store.patchTextBmp).flatMap((ix) => [...ix.map.keys()]),
   'nosuchline',
 ]);

@@ -1,10 +1,10 @@
 /**
  * The Font setting of the Pause Panel's Settings page.
  *
- * `original` keeps the game's own lettering: the line pictures of the 2006 edition and of the Russian
- * and Spanish patches, and the gothic face the original asks Windows for. The others letter the story's text (the line, the
+ * `original` keeps the game's own lettering: the line pictures, English in the 2006 edition's letters and those of the
+ * Russian and Spanish patches, and the gothic face the original asks Windows for. The others letter the story's text (the line, the
  * Japanese line under it, the choice windows and the log) in a face of the computer's, the English, Russian
- * and Spanish lines from their text as read from those pictures (data/lines.json). The panels and the title menus keep
+ * and Spanish lines from their text (data/lines.json). The panels and the title menus keep
  * the game's look whatever is picked.
  *
  * Each list names faces for Latin and Cyrillic first and Japanese ones after them, so that every script finds

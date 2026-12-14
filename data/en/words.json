@@ -1,0 +1,33 @@
+{
+  "about": "The English words for the choices and the exploration menu, by the game's own English label, in the wording of the lines. A label not here is shown as the game has it.",
+  "select": {
+    "Kaji Ryoji-san": "Ryoji Kaji",
+    "Aoba Shigeru-san": "Shigeru Aoba",
+    "Ikari Shinji-kun": "Shinji Ikari",
+    "The summit of Komagatake": "The top of Mt. Komagatake",
+    "The pirate ship of never-never land": "The fairyland pirate ship",
+    "Yumoto hot springs": "Yumoto Hot Springs",
+    "And finally、 Yumoto hot springs": "And finally, Yumoto Hot Springs",
+    "And finally、 the pirate ship of never-never land": "And finally, the fairyland pirate ship",
+    "And finally、 the summit of Komagatake": "And finally, the top of Mt. Komagatake",
+    "Think about Misato-san and Asuka": "I have to think of Misato and Asuka",
+    "No. I must think about Kirishima-sans feelings": "No, I have to think of Kirishima's feelings, too",
+    "Asuka is on my mind...": "Maybe I like Asuka...",
+    "Maybe I should wait for Mana...": "Mana might be waiting for me...",
+    "Lets ask Kaji-san...": "I'll talk to Kaji about it...",
+    "I cant take this anymore...": "I can't take this anymore...",
+    "For example、 should we leave?": "Should we just go outside?",
+    "Or go to the roof?": "Or go up to the roof?"
+  },
+  "cmnd": {
+    "Rear of the Tennis Court": "Behind the Tennis Court",
+    "Shoe Cupboard": "Shoe Lockers",
+    "Mens Locker Room": "Men's Locker Room",
+    "Toilet": "Bathroom",
+    "Central Tactical Control Room": "Command Center",
+    "Dr. Akagi Laboratory": "Dr. Akagi's Lab",
+    "Talk to Misato-san": "Talk to Misato",
+    "Talk to Ritsuko-san": "Talk to Ritsuko",
+    "Talk to Kaji-san": "Talk to Kaji"
+  }
+}

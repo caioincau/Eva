@@ -16,6 +16,7 @@ import {
   readSlice,
 } from './decoders.mjs';
 import { parseScript } from './script-parser.mjs';
+import { drawEnglishLine } from './en-lines.mjs';
 import { filmOrder, pictureOrder, soundOrder, PATCH_LANGS } from '../public/js/asset-paths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,9 +24,10 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
 const RU_DIR = path.join(PROJECT_ROOT, 'data', 'ru');
 const ES_DIR = path.join(PROJECT_ROOT, 'data', 'es');
+const EN_DIR = path.join(PROJECT_ROOT, 'data', 'en');
 // The fan translations of the 1997 edition (PATCH_LANGS, asset-paths.js): each a TEXTBMP.DAT of line pictures.
-// The text of every line, read from the subtitle pictures: the page letters a line with it when a font other
-// than the original is picked in Settings.
+// The text of every line: the English pictures are lettered from it (en-lines.mjs), and the page letters any
+// language's line with it when a font other than the original is picked in Settings.
 const LINES_PATH = path.join(PROJECT_ROOT, 'data', 'lines.json');
 
 const LOCAL_GAME_DATA = path.join(PROJECT_ROOT, 'game-data');
@@ -51,15 +53,14 @@ const pictureDirOf = (seDir) => process.env.GOS_PICTURE_DIR || path.join(seDir, 
 
 // The picture sets as lossless WebP (scripts/convert-pictures.mjs), read in place of their archives: by
 // default the `webp` folder in the game folder, one pack per set and index.json, which is written last.
-// The line pictures (textbmp) are kept as the page is sent them, black made transparent.
 export const WEBP_SETS = [
-  'textbmp', 'bg02', 'frame', 'face1024', 'eve1024', 'eve2048', 'event', 'film1024', 'film2048', 'stafroll',
+  'bg02', 'frame', 'face1024', 'eve1024', 'eve2048', 'event', 'film1024', 'film2048', 'stafroll',
 ];
 export const WEBP_INDEX = 'index.json';
 export const webpDirOf = (seDir) => process.env.GOS_WEBP_DIR || path.join(seDir, 'webp');
 const LINE_BITMAP_H = 44; // height of one line of this game's own text pictures
-// Lines a 1997 patch carries but never translated: their pictures still hold the Japanese text. The patch's
-// language shows the English line for them, as it does for the scenes the patch does not have at all.
+// Lines a 1997 patch carries but never translated: their pictures still hold the Japanese text, so they are
+// not shown. No script of the 2006 edition has one of these lines, and English has none of them either.
 const RU_LEFT_IN_JAPANESE = [
   'a223059', 'a28043', 'a28209', 'a390102', 'g06012', 'g06015', 'g07005', 'g07007', 'g11039', 'g19b017',
   'g19c009',
@@ -164,7 +165,7 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
   // face512) are not needed.
   // By name, each set as it is read: its lb5 archive's index, or its WebP copy's (readWebpIndex).
   const setNames = [
-    'text', 'textbmp', 'bg02', 'frame', 'face1024',
+    'text', 'bg02', 'frame', 'face1024',
     'eve1024', 'eve2048', 'event', 'film1024', 'film2048', 'stafroll',
   ];
   const sets = {};
@@ -234,6 +235,11 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
     if (es.ui) translations.ui = { ...translations.ui, es: es.ui };
     translations.es = { cmnd: es.cmnd || {}, select: es.select || {} };
   }
+  // English words for the choices and the commands, where the port words them otherwise than the game's labels
+  const en = JSON.parse(fs.readFileSync(path.join(EN_DIR, 'words.json'), 'utf-8'));
+  translations.en = { cmnd: en.cmnd, select: en.select };
+
+  const enLines = new Map(Object.entries(readLinesText()?.en || {}));
 
   // Parse all 62 scripts up front (~40ms total)
   const scripts = new Map();
@@ -402,10 +408,9 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
   }
 
   /**
-   * A line's picture for lang='en' or a patch's language ('ru', 'es'), black made transparent: the WebP
-   * copy's as it is stored, or the archive's as PNG.
-   * In a patch's language: returns the authentic 1997 BP2 if present in its TEXTBMP.DAT,
-   * otherwise falls back to authentic 2006 SE English BP3 (for new 2006 SE scenes!).
+   * A line's picture as PNG, for lang='en' or a patch's language ('ru', 'es'). English is lettered from its
+   * text (en-lines.mjs). In a patch's language: the authentic 1997 BP2, black made transparent, if its
+   * TEXTBMP.DAT has the line, and otherwise the English picture (the scenes new in 2006).
    */
   function getSubtitle(lang, id) {
     const key = id.replace(/\.[^.]+$/, '').toLowerCase();
@@ -417,31 +422,28 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
     const hit = pngCache.get(cacheKey);
     if (hit) return { ...hit, source };
 
-    let decoded = null;
+    let width;
+    let height;
+    let rgba;
     if (hasPatch) {
       const entry = patch.map.get(key);
-      if (!entry) return null;
-      const buf = readSlice(fds.get(entry.datPath), entry.offset, entry.size);
-      decoded = decodeBp2(buf);
+      const decoded = decodeBp2(readSlice(fds.get(entry.datPath), entry.offset, entry.size));
+      ({ width, height } = decoded);
+      rgba = makeSubtitleRgba(width, height, decoded.rgba);
     } else {
-      const entry = sets.textbmp.map.get(key);
-      if (!entry) return null;
-      if (entry.kind) return { data: readWebp(entry), mime: 'image/webp', width: entry.width, height: entry.height, source };
-      decoded = decodeEntry(entry);
+      if (!enLines.has(key)) return null;
+      ({ width, height, rgba } = drawEnglishLine(enLines.get(key)));
     }
-
-    let rgba = makeSubtitleRgba(decoded.width, decoded.height, decoded.rgba);
-    let height = decoded.height;
     // The 1997 pictures are 28 px high (a few 24 to 36), this game's own 44. The game places a line, and the
     // faces above it, by the height of its picture, so a patch's line is given the same 44 px, its text in
     // the middle; otherwise Russian and Spanish sit lower than English and the faces drop with them.
     if (hasPatch && height < LINE_BITMAP_H) {
-      const padded = Buffer.alloc(decoded.width * LINE_BITMAP_H * 4);
-      rgba.copy(padded, Math.floor((LINE_BITMAP_H - height) / 2) * decoded.width * 4);
+      const padded = Buffer.alloc(width * LINE_BITMAP_H * 4);
+      rgba.copy(padded, Math.floor((LINE_BITMAP_H - height) / 2) * width * 4);
       rgba = padded;
       height = LINE_BITMAP_H;
     }
-    const result = { data: encodePng(decoded.width, height, rgba, 4), mime: 'image/png', width: decoded.width, height };
+    const result = { data: encodePng(width, height, rgba, 4), mime: 'image/png', width, height };
     pngCache.set(cacheKey, result);
     return { ...result, source };
   }
@@ -467,6 +469,7 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
     scripts,
     ruTextBmp,
     patchTextBmp,
+    enLines,
     translations,
     albumCgs,
     findImageEntry,
@@ -618,7 +621,7 @@ const CHAPTERS = [
   { id: 'ava039b', label: '何処園公園・ベンチ', en: 'Climax — Final Ending Choice (4 Endings)', ru: 'Кульминация — Выбор финала (4 концовки)', es: 'Clímax — La elección del final', ja: 'クライマックス・エンディング分岐', tag: 'choice' },
   { id: 'ava041', label: '', en: 'Ending A — Asuka Route ("I Like Asuka")', ru: 'Концовка A — Ветка Аски', es: 'Final A — La ruta de Asuka', ja: 'エンディングA・アスカのことが好きだ', tag: 'ending' },
   { id: 'ava042', label: '', en: 'Ending B — Mana Route ("Train to Bring Mana Back")', ru: 'Концовка B — Ветка Маны (Поезд)', es: 'Final B — La ruta de Mana (el tren)', ja: 'エンディングB・列車でマナを連れ帰る', tag: 'ending' },
-  { id: 'ava043', label: '', en: 'Ending C — Kaji Route ("Talk with Kaji-san")', ru: 'Концовка C — Ветка Кадзи', es: 'Final C — La ruta de Kaji', ja: 'エンディングC・加持さんに逢って相談', tag: 'ending' },
+  { id: 'ava043', label: '', en: 'Ending C — Kaji Route ("Talk with Kaji")', ru: 'Концовка C — Ветка Кадзи', es: 'Final C — La ruta de Kaji', ja: 'エンディングC・加持さんに逢って相談', tag: 'ending' },
   { id: 'ja003', label: '', en: 'Ending D (2006 SE New Ending) — Mana & Shinji (EN)', ru: 'Концовка D (новый финал 2006) — Мана и Синдзи (EN)', es: 'Final D (el final nuevo de 2006) — Mana y Shinji', ja: '特別編新エンディング・霧島マナとシンジ', tag: 'se' },
 ];
 
@@ -654,7 +657,7 @@ export function storyOrder(store) {
 export function siteInfo(store) {
   return {
     scriptsCount: store.scripts.size,
-    enSubtitlesCount: store.sets.textbmp.list.length,
+    enSubtitlesCount: store.enLines.size,
     ruSubtitlesCount: store.ruTextBmp.map.size,
     esSubtitlesCount: store.patchTextBmp.es.map.size,
     albumCount: store.albumCgs.length,
@@ -871,7 +874,7 @@ export function startServer(port = PORT) {
   server.listen(port, '127.0.0.1', () => {
     console.log(`[gos-se-web] Listening at http://127.0.0.1:${port}`);
     console.log(`[gos-se-web] 2006 SE assets: ${store.seDir}`);
-    console.log(`[gos-se-web] Loaded ${store.scripts.size} scripts, ${store.sets.textbmp.list.length} EN bitmaps, ${ruIdList.length} 1997 RU bitmaps, ${store.patchTextBmp.es.map.size} 1997 ES bitmaps, ${store.albumCgs.length} CGs.`);
+    console.log(`[gos-se-web] Loaded ${store.scripts.size} scripts, ${store.enLines.size} EN lines, ${ruIdList.length} 1997 RU bitmaps, ${store.patchTextBmp.es.map.size} 1997 ES bitmaps, ${store.albumCgs.length} CGs.`);
     if (store.sound) console.log(`[gos-se-web] Sound: the converted copy in ${store.sound.dir}.`);
     if (store.webp) console.log(`[gos-se-web] Pictures: the lossless WebP copy in ${store.webp.dir}.`);
     if (store.pictures) console.log(`[gos-se-web] Pictures: the trimmed copy in ${store.pictures.dir}.`);
