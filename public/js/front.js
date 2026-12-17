@@ -1,8 +1,8 @@
 /**
  * The page the port opens on. A browser lets a page make sound only after a click, so the game cannot start
  * the moment the page opens as the original does on launch; this page is where that click is made. It has
- * three tabs: what the port is (About), the port's apps (Download; left out inside an app) and Play, where the language is chosen and the
- * game is started. A fourth box beside them is a link to the port of the second game, Girlfriend of Steel 2nd.
+ * four tabs: what the port is (About), the port's apps (Download; left out inside an app), Play, where the language is chosen and the
+ * game is started, and Play More, with links to the ports of two more games, Girlfriend of Steel 2nd and Secret of Evangelion.
  *
  * It is dressed as the game's title screen and panels. The ground, the lettering and the copyright line are
  * the title's own pictures (BG02, BG02tl01, BG02tl02, BG02COPY), read from the game's files like
@@ -20,13 +20,16 @@ import { letter } from './lettering.js';
 import { at, staticCopy } from './site.js';
 
 // the port's apps do not show this page: they open on the game itself (main.js, init)
-const TABS = ['about', 'download', 'play'];
+const TABS = ['about', 'download', 'play', 'games'];
 const LANGS = ['en', 'ru', 'es', 'ja'];
 const LANG_NAMES = { en: 'English', ru: 'Русский', es: 'Español', ja: '日本語' };
 const REPO = 'https://github.com/waifwu/Eva';
 const REPO_TEXT = 'github.com/waifwu/Eva';
-// The port of the second game, Girlfriend of Steel 2nd: a site of its own, which links back to this one.
-const SECOND = 'https://second.ayanami.date/';
+// The ports of two more games, on Play More: each a site of its own, which links back to this one.
+const GAMES = {
+  second: 'https://second.ayanami.date/',
+  secret: 'https://secret.ayanami.date/',
+};
 // The port's apps, each a file of the newest release under a name that stays the same from release to
 // release (desktop/, android/), so that its address here starts the download of the newest one.
 const RELEASE = `${REPO}/releases/latest/download`;
@@ -73,19 +76,32 @@ const WORDS = {
   en: {
     title: { main: 'Neon Genesis Evangelion: Girlfriend of Steel', se: 'Special Edition', text: 'Neon Genesis Evangelion: Girlfriend of Steel Special Edition' },
     tabsLabel: 'Pages',
-    tabs: { about: 'About', download: 'Download', play: 'Play' },
-    second: 'Second Game',
+    tabs: { about: 'About', download: 'Download', play: 'Play', games: 'Play More' },
+    games: {
+      go: 'Play',
+      list: {
+        second: {
+          title: 'Girlfriend of Steel 2nd',
+          text: 'The sequel, GAINAX\'s 2003 PC game. It plays in English, Russian, Spanish or Japanese, with a message log and a flowchart of its routes. There are apps for Windows, macOS and Android.',
+        },
+        secret: {
+          title: 'Secret of Evangelion',
+          text: 'The 2006 PlayStation 2 visual novel, with its Japanese voices, artwork, music and movies. It plays in English, Spanish or Japanese. There are apps for Windows, macOS and Android.',
+        },
+      },
+    },
     credits: {
       en: { title: 'English translation', text: 'The English subtitles and choices are an edited version of the PSP fan translation by Mugi and xyz. Their translation:' },
       ru: { title: 'Russian translation', text: 'The Russian subtitles come from the fan translation by:' },
       es: { title: 'Spanish translation', text: 'The Spanish subtitles come from the fan translation by Fansubs of Steel: Masterjuantex translated it from EclipseZeta\'s English, and roxfan edited and rebuilt it.' },
     },
-    heads: { about: 'About', download: 'Download', play: 'Play' },
+    heads: { about: 'About', download: 'Download', play: 'Play', games: 'Play More' },
     status: 'WEB PORT',
     foot: {
       about: 'Esc in a scene opens the Pause Panel',
       download: '',
       play: 'Choose a language and click Start',
+      games: 'Each game is a site of its own, with its own saves',
     },
     about: {
       lead: [
@@ -195,19 +211,32 @@ const WORDS = {
   ru: {
     title: { main: 'Евангелион Нового Поколения: Стальная подружка', se: 'Особое издание', text: 'Евангелион Нового Поколения: Стальная подружка. Особое издание' },
     tabsLabel: 'Разделы',
-    tabs: { about: 'Об игре', download: 'Скачать', play: 'Играть' },
-    second: 'Вторая игра',
+    tabs: { about: 'Об игре', download: 'Скачать', play: 'Играть', games: 'Ещё игры' },
+    games: {
+      go: 'Играть',
+      list: {
+        second: {
+          title: 'Girlfriend of Steel 2nd',
+          text: 'Продолжение, игра GAINAX для ПК 2003 года. На английском, русском, испанском или японском, с журналом реплик и схемой сюжета. Есть приложения для Windows, macOS и Android.',
+        },
+        secret: {
+          title: 'Secret of Evangelion',
+          text: 'Визуальная новелла 2006 года для PlayStation 2, с японской озвучкой, картинками, музыкой и роликами оригинала. На английском, испанском или японском; русского перевода нет. Есть приложения для Windows, macOS и Android.',
+        },
+      },
+    },
     credits: {
       en: { title: 'Английский перевод', text: 'Английские субтитры и варианты выбора: отредактированная версия любительского перевода для PSP, авторы Mugi и xyz. Их перевод:' },
       ru: { title: 'Русский перевод', text: 'Русские субтитры взяты из любительского перевода команд:' },
       es: { title: 'Испанский перевод', text: 'Испанские субтитры взяты из любительского перевода команды Fansubs of Steel: Masterjuantex перевёл игру с английского перевода EclipseZeta, а roxfan отредактировал и собрал перевод.' },
     },
-    heads: { about: 'Об игре', download: 'Скачать', play: 'Играть' },
+    heads: { about: 'Об игре', download: 'Скачать', play: 'Играть', games: 'Ещё игры' },
     status: 'ВЕБ-ВЕРСИЯ',
     foot: {
       about: 'Esc во время сцены открывает панель паузы',
       download: '',
       play: 'Выберите язык и нажмите «Начать»',
+      games: 'У каждой игры свой сайт и свои сохранения',
     },
     about: {
       lead: [
@@ -316,19 +345,32 @@ const WORDS = {
     // the Spanish translation keeps the game's English name, and so does the logo (title-logo.js)
     title: { main: 'Neon Genesis Evangelion: Girlfriend of Steel', se: 'Special Edition', text: 'Neon Genesis Evangelion: Girlfriend of Steel Special Edition' },
     tabsLabel: 'Páginas',
-    tabs: { about: 'Acerca de', download: 'Descargar', play: 'Jugar' },
-    second: 'Segundo juego',
+    tabs: { about: 'Acerca de', download: 'Descargar', play: 'Jugar', games: 'Más juegos' },
+    games: {
+      go: 'Jugar',
+      list: {
+        second: {
+          title: 'Girlfriend of Steel 2nd',
+          text: 'La secuela, el juego de GAINAX para PC de 2003. Se juega en inglés, ruso, español o japonés, con un historial de textos y un diagrama de sus rutas. Tiene aplicaciones para Windows, macOS y Android.',
+        },
+        secret: {
+          title: 'Secret of Evangelion',
+          text: 'La novela visual de 2006 para PlayStation 2, con sus voces japonesas, imágenes, música y vídeos originales. Se juega en inglés, español o japonés. Tiene aplicaciones para Windows, macOS y Android.',
+        },
+      },
+    },
     credits: {
       en: { title: 'Traducción al inglés', text: 'Los subtítulos y las opciones en inglés son una versión editada de la traducción de aficionados para PSP de Mugi y xyz. Su traducción:' },
       ru: { title: 'Traducción al ruso', text: 'Los subtítulos en ruso proceden de la traducción de aficionados de:' },
       es: { title: 'Traducción al español', text: 'Los subtítulos en español proceden de la traducción de aficionados de Fansubs of Steel: Masterjuantex la tradujo del inglés de EclipseZeta, y roxfan la editó y recompiló.' },
     },
-    heads: { about: 'Acerca de', download: 'Descargar', play: 'Jugar' },
+    heads: { about: 'Acerca de', download: 'Descargar', play: 'Jugar', games: 'Más juegos' },
     status: 'VERSIÓN WEB',
     foot: {
       about: 'Esc en una escena abre el panel de pausa',
       download: '',
       play: 'Elige un idioma y pulsa Empezar',
+      games: 'Cada juego es un sitio aparte, con sus propias partidas',
     },
     about: {
       lead: [
@@ -436,19 +478,32 @@ const WORDS = {
   ja: {
     title: { main: '新世紀エヴァンゲリオン 鋼鉄のガールフレンド', se: '特別編', text: '新世紀エヴァンゲリオン 鋼鉄のガールフレンド 特別編' },
     tabsLabel: 'ページ',
-    tabs: { about: '概要', download: 'ダウンロード', play: 'プレイ' },
-    second: '続編',
+    tabs: { about: '概要', download: 'ダウンロード', play: 'プレイ', games: 'ほかのゲーム' },
+    games: {
+      go: 'プレイ',
+      list: {
+        second: {
+          title: '鋼鉄のガールフレンド2nd',
+          text: '続編。GAINAXが2003年に発売したPCゲームです。英語・ロシア語・スペイン語・日本語で遊べ、メッセージログとルートのフローチャートがあります。Windows、Mac、Android用のアプリもあります。',
+        },
+        secret: {
+          title: 'シークレット・オブ・エヴァンゲリオン',
+          text: '2006年発売のPlayStation 2用アドベンチャーゲームです。オリジナルの日本語音声・画像・音楽・ムービーで遊べます。英語・スペイン語・日本語に対応。Windows、Mac、Android用のアプリもあります。',
+        },
+      },
+    },
     credits: {
       en: { title: '英語翻訳', text: '英語の字幕と選択肢は、Mugi と xyz による PSP 版ファン翻訳を編集したものです。元の翻訳：' },
       ru: { title: 'ロシア語翻訳', text: 'ロシア語字幕は、次のチームによるファン翻訳です。' },
       es: { title: 'スペイン語翻訳', text: 'スペイン語字幕は、Fansubs of Steel によるファン翻訳です。EclipseZeta の英訳から Masterjuantex が翻訳し、roxfan が編集・再構築しました。' },
     },
-    heads: { about: '概要', download: 'ダウンロード', play: 'プレイ' },
+    heads: { about: '概要', download: 'ダウンロード', play: 'プレイ', games: 'ほかのゲーム' },
     status: 'WEB PORT',
     foot: {
       about: 'シーン中に Esc でポーズパネル',
       download: '',
       play: '言語を選んで Start をクリック',
+      games: 'ゲームごとに別のサイトで、セーブデータも別です',
     },
     about: {
       lead: [
@@ -699,14 +754,10 @@ export class FrontPage {
       tablist.append(b);
     }
     tablist.addEventListener('keydown', (e) => this._tabKey(e));
-    // The second game's box stands in the row with the tabs and is no tab: it is a link, and goes to that
-    // game's own site. So it is beside the tab list, not in it.
-    const second = el('a', { class: 'front-box front-tab front-second', id: 'front-second', href: SECOND },
-      el('span', { class: 'front-box-label', k: 'second' }));
 
     const head = el('header', { class: 'front-head' },
       title,
-      el('nav', { class: 'front-tabs' }, tablist, second));
+      el('nav', { class: 'front-tabs' }, tablist));
 
     this.panes = {};
     const screen = el('div', { class: 'front-screen' },
@@ -717,7 +768,7 @@ export class FrontPage {
         'aria-labelledby': `front-tab-${t}`, tabindex: '0', hidden: true,
       },
       this._paneHead(t),
-      t === 'about' ? this._about() : t === 'download' ? this._download() : this._play(),
+      { about: () => this._about(), download: () => this._download(), play: () => this._play(), games: () => this._games() }[t](),
       el('footer', { class: 'front-pane-foot' },
         el('p', { k: `foot.${t}` }),
         el('a', { class: 'front-repo', href: REPO, target: '_blank', rel: 'noopener' }, REPO_TEXT)));
@@ -811,6 +862,21 @@ export class FrontPage {
           class: 'front-box front-get', id: `front-get-${app}`, href: APPS[app], download: '',
           'aria-labelledby': `front-get-${app} front-app-${app}`,
         }, el('span', { class: 'front-box-label', k: 'download.get' })));
+    }));
+  }
+
+  _games() {
+    // Each game's box is a link to its own site, in this tab, as Download's boxes are to their files.
+    return el('div', { class: 'front-games' }, Object.entries(GAMES).map(([game, href]) => {
+      const title = this._sectTitle(`games.list.${game}.title`);
+      title.id = `front-game-${game}`;
+      return el('section', { class: 'front-sect' },
+        title,
+        el('p', { class: 'front-body', k: `games.list.${game}.text` }),
+        el('a', {
+          class: 'front-box front-get', id: `front-go-${game}`, href,
+          'aria-labelledby': `front-go-${game} front-game-${game}`,
+        }, el('span', { class: 'front-box-label', k: 'games.go' })));
     }));
   }
 
