@@ -602,7 +602,7 @@ export class StageRenderer extends StageCore {
     this._stale = true;
     if (this.menu) this.menu.geom = null;   // the window is as wide as its widest text
     const t = this.subtitleText;
-    if (t && t.main) this.showSubtitleText(t.main, t.secondary);
+    if (t && t.main) this.showSubtitleText(t.main, t.secondary, t.font);
   }
 
   // ---------------------------------------------------------------- subtitle
@@ -620,14 +620,16 @@ export class StageRenderer extends StageCore {
 
   /**
    * A line drawn as text where its picture would be: the Japanese script text, and with a font other than the
-   * original's the English, Russian and Spanish lines as well.
+   * original's the English, Russian and Spanish lines as well. `font`, a key of fonts.js, letters this line
+   * in that face whatever the Font setting is (a line with no picture of its own, with the original's).
    */
-  showSubtitleText(main, secondary = '') {
+  showSubtitleText(main, secondary = '', font = null) {
     this._subToken++;
     this._subLoading = false;
     this.setSubtitle(null);
-    const t = { main: String(main || ''), secondary: String(secondary || ''), lay: null };
-    if (t.main && this._family) t.lay = this._letterLine(t.main);
+    const t = { main: String(main || ''), secondary: String(secondary || ''), lay: null, font };
+    const key = fontFamily(font) ? font : this._fontKey;
+    if (t.main && fontFamily(key)) t.lay = this._letterLine(t.main, key);
     // it counts as a line picture for the faces above it: one of one row, or of two
     if (t.main) this.subtitleSeenH = t.lay ? t.lay.seenH : LINE_BITMAP_H;
     this.subtitleText = t;
@@ -638,19 +640,20 @@ export class StageRenderer extends StageCore {
    * pictures show theirs, one row or two broken between words, and the row as high as a picture of one row
    * or of two (44 or 65 px, shown 1.3 times as large). A line too long for two rows is set smaller.
    */
-  _letterLine(text) {
+  _letterLine(text, key = this._fontKey) {
     const L = LINE_TEXT;
     const ctx = this.ctx;
+    const family = fontFamily(key);
     ctx.save();
     let lay = null;
     const from = JAPANESE.test(text) ? L.jaPx : L.px;
-    const weight = fontWeight(this._fontKey, text);
+    const weight = fontWeight(key, text);
     for (let px = from; px >= L.minPx; px--) {
-      ctx.font = `${weight} ${px}px ${this._family}`;
+      ctx.font = `${weight} ${px}px ${family}`;
       const rows = wrapWords(ctx, text, L.maxW);
       // at the smallest size, what does not fit in two rows goes into the second, narrowed when drawn
       const two = rows.length > 2 ? [rows[0], rows.slice(1).join(JAPANESE.test(text) ? '' : ' ')] : rows;
-      lay = { px, weight, pitch: L.pitch * px / L.px, rows: two, seenH: rows.length > 1 ? L.twoRowsH : LINE_BITMAP_H };
+      lay = { px, weight, family, pitch: L.pitch * px / L.px, rows: two, seenH: rows.length > 1 ? L.twoRowsH : LINE_BITMAP_H };
       if (rows.length <= 2) break;
     }
     ctx.restore();
@@ -1484,7 +1487,7 @@ export class StageRenderer extends StageCore {
       // rows in its middle
       const { px, rows, pitch } = t.lay;
       const boxH = t.lay.seenH * 1.3;
-      ctx.font = `${t.lay.weight} ${px}px ${this._family}`;
+      ctx.font = `${t.lay.weight} ${px}px ${t.lay.family}`;
       ctx.textBaseline = 'middle';
       const mid = WIN_H - 56 - boxH / 2;
       rows.forEach((row, i) => put(row, VIEW_W / 2, mid + (i - (rows.length - 1) / 2) * pitch, 5, LINE_TEXT.maxW));

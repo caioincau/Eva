@@ -626,16 +626,16 @@ const CHAPTERS = [
   { id: 'ava021', label: '', en: 'Chapter 1 — Mana Kirishima Transfers In', ru: 'Глава 1 — Новенькая Мана Кирисима', es: 'Capítulo 1 — Llega Mana Kirishima, la alumna nueva', ja: '第1章・霧島マナ転校', tag: 'story' },
   { id: 'game01', label: '', en: 'Chapter 2 — First Day at School (Exploration)', ru: 'Глава 2 — Первый день в школе (Исследование)', es: 'Capítulo 2 — Primer día en el instituto (Exploración)', ja: '第2章・初めての学校（探索）', tag: 'adventure' },
   { id: 'game02', label: '', en: 'Chapter 3 — Exploring NERV HQ', ru: 'Глава 3 — Исследование штаба NERV', es: 'Capítulo 3 — Explorando el cuartel de NERV', ja: '第3章・ネルフ本部探索', tag: 'adventure' },
-  { id: 'ja001', label: '', en: '2006 SE Bonus — Asuka & Shinji Accidental Date (EN)', ru: 'Бонус 2006 — Случайное свидание Аски и Синдзи (EN)', es: 'Extra de 2006 — La cita accidental de Asuka y Shinji', ja: '特別編・アスカとシンジのお留守番・偶然デート編', tag: 'se' },
+  { id: 'ja001', label: '', en: '2006 SE Bonus — Asuka & Shinji Accidental Date', ru: 'Бонус 2006 — Случайное свидание Аски и Синдзи', es: 'Extra de 2006 — La cita accidental de Asuka y Shinji', ja: '特別編・アスカとシンジのお留守番・偶然デート編', tag: 'se' },
   { id: 'ava025b', label: '', en: 'Chapter 4 — Hakone Date Course Choice', ru: 'Глава 4 — Выбор маршрута свидания в Хаконэ', es: 'Capítulo 4 — La ruta de la cita en Hakone', ja: '第4章・箱根デートコース選択', tag: 'choice' },
   { id: 'ava026', label: '', en: 'Chapter 5 — Date with Mana', ru: 'Глава 5 — Свидание с Маной', es: 'Capítulo 5 — La cita con Mana', ja: '第5章・マナとのデート', tag: 'story' },
-  { id: 'ja002', label: '', en: '2006 SE Bonus — Mana, Musashi & Keita Military Academy (EN)', ru: 'Бонус 2006 — Военная академия: Мана, Мусаси и Кейта (EN)', es: 'Extra de 2006 — Mana, Musashi y Keita en la academia militar', ja: '特別編・マナとムサシとケイタの兵学校', tag: 'se' },
+  { id: 'ja002', label: '', en: '2006 SE Bonus — Mana, Musashi & Keita Military Academy', ru: 'Бонус 2006 — Военная академия: Мана, Мусаси и Кейта', es: 'Extra de 2006 — Mana, Musashi y Keita en la academia militar', ja: '特別編・マナとムサシとケイタの兵学校', tag: 'se' },
   { id: 'ava036', label: '', en: 'Chapter 6 — Trident Out of Control', ru: 'Глава 6 — «Трайдент» выходит из-под контроля', es: 'Capítulo 6 — El Trident, fuera de control', ja: '第6章・トライデント暴走', tag: 'story' },
   { id: 'ava039b', label: '何処園公園・ベンチ', en: 'Climax — Final Ending Choice (4 Endings)', ru: 'Кульминация — Выбор финала (4 концовки)', es: 'Clímax — La elección del final', ja: 'クライマックス・エンディング分岐', tag: 'choice' },
   { id: 'ava041', label: '', en: 'Ending A — Asuka Route ("I Like Asuka")', ru: 'Концовка A — Ветка Аски', es: 'Final A — La ruta de Asuka', ja: 'エンディングA・アスカのことが好きだ', tag: 'ending' },
   { id: 'ava042', label: '', en: 'Ending B — Mana Route ("Train to Bring Mana Back")', ru: 'Концовка B — Ветка Маны (Поезд)', es: 'Final B — La ruta de Mana (el tren)', ja: 'エンディングB・列車でマナを連れ帰る', tag: 'ending' },
   { id: 'ava043', label: '', en: 'Ending C — Kaji Route ("Talk with Kaji")', ru: 'Концовка C — Ветка Кадзи', es: 'Final C — La ruta de Kaji', ja: 'エンディングC・加持さんに逢って相談', tag: 'ending' },
-  { id: 'ja003', label: '', en: 'Ending D (2006 SE New Ending) — Mana & Shinji (EN)', ru: 'Концовка D (новый финал 2006) — Мана и Синдзи (EN)', es: 'Final D (el final nuevo de 2006) — Mana y Shinji', ja: '特別編新エンディング・霧島マナとシンジ', tag: 'se' },
+  { id: 'ja003', label: '', en: 'Ending D (2006 SE New Ending) — Mana & Shinji', ru: 'Концовка D (новый финал 2006) — Мана и Синдзи', es: 'Final D (el final nuevo de 2006) — Mana y Shinji', ja: '特別編新エンディング・霧島マナとシンジ', tag: 'se' },
 ];
 
 /**

@@ -20,7 +20,7 @@ import { wayOn } from './hint.js';
 import { FrontPage } from './front.js';
 import { FONT_KEYS, fontFamily, fontWeight } from './fonts.js';
 import { at, inApp } from './site.js';
-import { isPatchLang } from './asset-paths.js';
+import { isPatchLang, skips2006, is2006Line, stemOf } from './asset-paths.js';
 import { holdLandscape, keepWholeScreen, justFilled } from './orientation.js';
 import { setIcon } from './icon.js';
 
@@ -508,12 +508,13 @@ function showToast(msg, ms = 2000) {
 
 // ---- The lines' text ----
 // The English, Russian and Spanish lines are shown as pictures, as in the game. Their text is asked for
-// once a font other than the original's is picked, and the lines are then lettered in that font.
+// once a font other than the original's is picked, and the lines are then lettered in that font. Russian
+// asks for it with the original's too: its lines of the 2006 scenes have no picture (letteredLine).
 let linesText = null;        // { en, ru, es } once it has come, false if the server has none
 let linesAsked = null;
 
 function needLinesText() {
-  if (!linesAsked && state.font !== 'original') {
+  if (!linesAsked && (state.font !== 'original' || state.lang === 'ru')) {
     linesAsked = fetch(at('/api/lines'))
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => { linesText = j && j.en ? j : false; })
@@ -525,10 +526,23 @@ function needLinesText() {
 /** A line's text in the language being played, as its picture would show it: '' when there is none. */
 function lineText(dlg) {
   if (!linesText || !dlg) return '';
-  const key = String(dlg.id || '').trim().replace(/\.[^.]+$/, '').toLowerCase();
-  // Russian and Spanish have no lines for the scenes new in 2006, nor for the few lines their patches left in
-  // Japanese; the game shows the English picture there too
+  const key = stemOf(dlg.id);
+  // Spanish has no lines for the scenes new in 2006, and neither patch for the few lines it left in
+  // Japanese; the game shows the English there too
   return (isPatchLang(state.lang) && linesText[state.lang]?.[key]) || linesText.en[key] || '';
+}
+
+/**
+ * The line lettered from its text, { text, font } with font a key of fonts.js, or null for its picture: with a
+ * font other than the original's, any line that has text; with the original's, a Russian line of the 2006
+ * scenes, which has no picture to show (the English one would come in its place), in the sans-serif face.
+ */
+function letteredLine(dlg) {
+  const text = lineText(dlg);
+  if (!text) return null;
+  if (state.font !== 'original') return { text, font: state.font };
+  if (state.lang === 'ru' && is2006Line(dlg.id) && linesText.ru?.[stemOf(dlg.id)]) return { text, font: 'sans' };
+  return null;
 }
 
 function applyFont() {
@@ -551,18 +565,18 @@ function renderCurrentDialogue() {
     stage.showSubtitleText(dlg.jp || '');
     return;
   }
-  // In Russian and Spanish the server falls back to the English picture for scenes the 1997 patch lacks.
+  // In Russian and Spanish the server falls back to the English picture for a line the 1997 patch lacks.
   const secondary = state.showJpSub && dlg.jp ? dlg.jp : '';
   // a font other than the original's: the line's text in it, the picture only if there is no text
-  const text = state.font !== 'original' ? lineText(dlg) : '';
-  if (text) stage.showSubtitleText(text, secondary);
+  const lettered = letteredLine(dlg);
+  if (lettered) stage.showSubtitleText(lettered.text, secondary, lettered.font);
   else stage.showSubtitleBitmap(subtitleUrl(dlg.id), secondary);
 }
 
 /** The picture a line is shown as, as renderCurrentDialogue picks it; null when the line is shown as text. */
 function linePictureUrl(dlg) {
   if (state.lang === 'ja') return null;
-  if (state.font !== 'original' && lineText(dlg)) return null;
+  if (letteredLine(dlg)) return null;
   return subtitleUrl(dlg.id);
 }
 
@@ -1161,21 +1175,17 @@ const pauseModel = {
   flow() {
     const blocks = state.flow.blocks || [];
     const lang = state.lang;
-    const ru = lang === 'ru';
-    // the 2006 scenes are not played in Russian or Spanish, so neither they nor the way into them are shown
-    const patch = isPatchLang(lang);
+    // the 2006 scenes are not played in Spanish, so neither they nor the way into them are shown
+    const skip = skips2006(lang);
     const SE = new Set(['ja001', 'ja002', 'ja003']);
-    const chapters = (state.info?.chapters || []).filter((ch) => !patch || ch.tag !== 'se');
+    const chapters = (state.info?.chapters || []).filter((ch) => !skip || ch.tag !== 'se');
     const branch = branchPlace();
     const vars = vm.vars || {};
     const route = routeOf(vars, blocks);
     const picked = state.flow.picked;
     const at = inGame() ? storyPlace(state.script) : null;
     const open = state.pendingChoices && state.pendingChoiceOpts ? state.pendingChoiceOpts.key : null;
-    const name = (ch) => {
-      const s = ch[lang] || ch.en;
-      return ru ? s : s.replace(/\s*\(EN\)\s*$/, '');
-    };
+    const name = (ch) => ch[lang] || ch.en;
     // where in its script the game is, for the choices of that script
     const pc = at && vm.script && storyPlace(vm.script.stem)?.key === at.key ? vm.pc - 1 : -1;
     const steps = [];
@@ -1225,7 +1235,7 @@ const pauseModel = {
         })));
       } else {
         const w = b.waits[0];
-        const items = w.items.map((it, i) => ({ it, i })).filter(({ it }) => !(patch && it.ending && SE.has(it.ending)));
+        const items = w.items.map((it, i) => ({ it, i })).filter(({ it }) => !(skip && it.ending && SE.has(it.ending)));
         step.items = items.map(({ it, i }) => ({
           label: localizeChoiceLabel(it.en, it.jp),
           now: route[w.key] === i,
@@ -1269,29 +1279,27 @@ const pauseModel = {
     if (page === 'hint') return hintRows();
     if (page === 'log') {
       const ja = state.lang === 'ja';
-      const font = fontFamily(state.font);
       return state.backlog.slice().reverse().map((item) => {
-        const text = ja ? item.jp : (font ? lineText(item) : '');
+        const lettered = ja ? null : letteredLine(item);
+        const text = ja ? item.jp : lettered?.text || '';
+        const font = lettered ? fontFamily(lettered.font) : fontFamily(state.font);
         return {
           label: upper(localizeSpeaker(item.speaker) || '—'),
           url: ja || text ? null : subtitleUrl(item.id),
           text,
           font,
-          weight: font ? fontWeight(state.font, text) : 400,
+          weight: font ? fontWeight(lettered?.font || state.font, text) : 400,
           small: !ja && state.showJpSub ? item.jp : '',
         };
       });
     }
     if (page === 'chapters') {
-      // in Russian and Spanish the 2006 scenes are not played (they have no lines there), so they are not listed
-      const chapters = (state.info?.chapters || []).filter((ch) => !isPatchLang(state.lang) || ch.tag !== 'se');
+      // in Spanish the 2006 scenes are not played (they have no lines there), so they are not listed
+      const chapters = (state.info?.chapters || []).filter((ch) => !skips2006(state.lang) || ch.tag !== 'se');
       return chapters.map((ch) => {
         if (!chapterReached(ch)) return { label: t('notRead'), disabled: true };
-        // "(EN)": the chapter has no Russian lines, which only matters to a Russian reader
-        let label = ch[state.lang] || ch.en;
-        if (state.lang !== 'ru') label = label.replace(/\s*\(EN\)\s*$/, '');
         return {
-          label,
+          label: ch[state.lang] || ch.en,
           tag: chapterTag(ch.tag, state.lang),
           act: () => jumpToChapter(ch),
         };
@@ -1434,6 +1442,7 @@ function applyLanguage(newLang, chosen = true) {
   });
   stage.pause.refresh();
   renderCurrentDialogue();
+  needLinesText().then(() => { renderCurrentDialogue(); stage.pause.refresh(); });
   if (state.started) prefetch.ahead(); // the lines ahead are other pictures now
   if (state.pendingChoices && stage.menuActive) stage.setMenuLabels(choiceLabels(state.pendingChoices));
   if (front) front.setLanguage(newLang);

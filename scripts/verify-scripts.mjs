@@ -190,7 +190,7 @@ for (const [stem, sc] of store.scripts.entries()) {
   }
 }
 
-console.log(`Verified ${totalDialogue} dialogue occurrences: ${ruMatched} use 1997 RU bitmaps, ${esMatched} 1997 ES bitmaps, ${seFallback} new 2006 SE lines stay in EN.`);
+console.log(`Verified ${totalDialogue} dialogue occurrences: ${ruMatched} use 1997 RU bitmaps, ${esMatched} 1997 ES bitmaps, ${seFallback} new 2006 SE lines have no 1997 picture (the English one; Russian letters its own text).`);
 console.log(`Missing labels: ${missingLabels}, Missing assets: ${missingAssets}`);
 assert.equal(missingLabels, 0, 'Found unresolved labels!');
 assert.equal(missingAssets, 0, 'Found unresolved assets!');

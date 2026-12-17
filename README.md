@@ -1,6 +1,6 @@
 # Neon Genesis Evangelion: Girlfriend of Steel — Special Edition (Web Port)
 
-A zero-dependency browser port of **Neon Genesis Evangelion: Girlfriend of Steel Special Edition (2006)** with live **English (an edited version of Mugi and xyz's PSP fan translation)**, **Russian** and **Spanish (fan-patch bitmaps made for the 1997 game; the scenes new in the 2006 SE are skipped)**, and **Japanese (original script text)** switching.
+A zero-dependency browser port of **Neon Genesis Evangelion: Girlfriend of Steel Special Edition (2006)** with live **English (an edited version of Mugi and xyz's PSP fan translation)**, **Russian (fan-patch bitmaps made for the 1997 game, and a later translation of the scenes new in the 2006 SE)**, **Spanish (fan-patch bitmaps made for the 1997 game; the scenes new in the 2006 SE are skipped)**, and **Japanese (original script text)** switching.
 
 | Where | What |
 | --- | --- |
@@ -289,12 +289,12 @@ A browser lets a page make sound only after a click, so instead of starting by i
 - **Look.** It is dressed as the title screen (its own ground, lettering and copyright line, read from the game's files; the tabs and `Start` are the title menu's boxes with the port's orange light, and `Start` flashes as the title's buttons do) over the Pause Panel's screen (honeycomb, warning-stripe head, capitals, orange line work).
 - **Text.** Its text is set in a plain sans-serif face (Tahoma, Verdana), headings and plates included, which reads more easily than the panel's serif; only the stand-in for the logo, when the logo picture is missing, keeps the serif. It is page text, in English, Russian, Spanish and Japanese: it wraps, scrolls, the GitHub link works and the tabs, language choice and `Start` work from the keyboard.
 - **About** shows the Flowchart, the Hint page and the wide layout with a picture each, taken from the port in Chapters 1 and 2 ([public/img](public/img)).
-- **Credits.** About and Play name the makers of the PSP translation the English comes from, with a link to it, the two sites the Russian translation comes from, [Living FLCL](https://livingflcl.evanotend.com/games/girlfriend-of-steel.html#totop) and [Evangelion Not End](https://evanotend.com/), each a link, and the makers of the Spanish translation as its own first lines name them: Fansubs of Steel (Masterjuantex from EclipseZeta's English, edited and rebuilt by roxfan).
+- **Credits.** About and Play name the makers of the PSP translation the English comes from, with a link to it, those the Russian translation comes from, [Living FLCL](https://vk.ru/living_flcl) and [Evangelion Not End](https://evanotend.com/) for the 1997 patch and [Планета Мисато](https://vk.ru/ourlittleplanet) for the scenes new in 2006, each a link, and the makers of the Spanish translation as its own first lines name them: Fansubs of Steel (Masterjuantex from EclipseZeta's English, edited and rebuilt by roxfan).
 - **Kept.** The language picked there is the game's, and once the game has been started from Play, the page opens on Play next time.
 
 ### Chapter/Ending Jump
 
-It lists only what has been played: a chapter shows once the story has been at or past it, an ending once it has been played, and the rest read "Not yet read". Saves made before this count too, and the record travels with exported saves. The "(EN)" mark on the 2006 bonus chapters (no Russian lines) shows only in Russian.
+It lists only what has been played: a chapter shows once the story has been at or past it, an ending once it has been played, and the rest read "Not yet read". Saves made before this count too, and the record travels with exported saves.
 
 ### Flowchart
 
@@ -344,11 +344,11 @@ In story scenes the picture is enlarged to the browser window, and the line, the
 System Settings → Visual Settings, or Pause Panel → Settings → `Font`: `Original`, `Sans-serif`, `Serif`, `Rounded` ([public/js/fonts.js](public/js/fonts.js)).
 
 - **`Sans-serif`** is what the port opens with, until the player picks another.
-- **`Original`** keeps the game's lettering, its line pictures and its gothic face.
+- **`Original`** keeps the game's lettering, its line pictures and its gothic face. The Russian lines of the 2006 scenes have no picture, so they are set in the sans-serif face there too.
 - **The others** letter the story's text in a face the computer already has (nothing is downloaded): the line, the Japanese line under it, the choice windows and the log.
 - **Placing.** A line is set where its picture would be, at the size the pictures' letters are, broken into one or two rows between words as the pictures are, so the faces above it stay where they were; a choice too long for its window at that size is set smaller so the window stays inside the game window.
 - **Rounded** is Arial Rounded, which comes in bold only and has no Cyrillic, so its English, Russian and Spanish are set bold throughout (the Cyrillic from a plain sans face).
-- **Where the text comes from.** English, Russian and Spanish lines are shown as pictures, so their text comes from [data/lines.json](data/lines.json) (served at `/api/lines`): the 3,327 English lines their pictures are made from, and 2,807 Russian and 2,886 Spanish lines read from the patches' pictures by OCR, so a few small slips may remain, mostly in Russian. A line it does not have is shown as its picture.
+- **Where the text comes from.** English, Russian and Spanish lines are shown as pictures, so their text comes from [data/lines.json](data/lines.json) (served at `/api/lines`): the 3,327 English lines their pictures are made from, 2,807 Russian and 2,886 Spanish lines read from the patches' pictures by OCR, so a few small slips may remain, mostly in Russian, and the 520 Russian lines of the 2006 scenes. A line it does not have is shown as its picture.
 
 The panels, the title and the settings menus keep the game's look.
 
@@ -427,8 +427,8 @@ Direct archive streaming & on-the-fly decoding ([server/decoders.mjs](server/dec
 ### Languages (`EN` / `RU` / `ES` / `日本語`)
 
 - **EN**: the PSP fan translation by Mugi and xyz (v1.01, [tehmugi/patches_release](https://github.com/tehmugi/patches_release)), edited against the Japanese. The text is the `en` part of [data/lines.json](data/lines.json), 3,327 lines; [data/en/edited.json](data/en/edited.json) keeps that translation's wording of every line the port changed, and [data/en/words.json](data/en/words.json) has the choices' and the menu's words. The line pictures are made from the text in the lettering of the 2006 edition's own ([server/en-lines.mjs](server/en-lines.mjs), [data/en/letters.json](data/en/letters.json)), so a line is corrected by editing its text. That edition's English (`textbmp.lb5`) is not used.
-- **RU**: Authentic 1997 Russian patch subtitle bitmaps for all 2,821 shared dialogue occurrences (`RU · 1997 Patch`), while the scenes new in the 2006 Special Edition, which it has no lines for (`ja001`, `ja002`, `ja003`: 518 lines, and the 2 in `ava039b` that lead into `ja003`), are skipped: a load of one goes on to the scene it leads to, and a choice into one is not offered.
-- **ES**: The Spanish fan patch's subtitle bitmaps (Fansubs of Steel) for the same 2,821 occurrences, with the same scenes skipped; its menu and choice words are the patch's own, the panels' and the start page's are the port's ([data/es/translations.json](data/es/translations.json)).
+- **RU**: Authentic 1997 Russian patch subtitle bitmaps for all 2,821 shared dialogue occurrences (`RU · 1997 Patch`). The scenes new in the 2006 Special Edition, which the patch has no lines for (`ja001`, `ja002`, `ja003`: 518 lines), are Планета Мисато's later translation, text only (the `ru` part of [data/lines.json](data/lines.json), lines whose ids begin with `j`): they are lettered in the Font setting's face, and in the sans-serif one with `Original`. The 2 lines of `ava039b` that lead into `ja003` (`jc0100`, `jc0101`) and the choice that leads there, which the patch never had, are the port's: the choice reads Я больше так не могу... ([data/ru/se_translations.json](data/ru/se_translations.json)).
+- **ES**: The Spanish fan patch's subtitle bitmaps (Fansubs of Steel) for the same 2,821 occurrences, while the scenes new in the 2006 Special Edition (`ja001`, `ja002`, `ja003`, and the 2 lines of `ava039b` that lead into `ja003`) are skipped: a load of one goes on to the scene it leads to, and a choice into one is not offered; its menu and choice words are the patch's own, the panels' and the start page's are the port's ([data/es/translations.json](data/es/translations.json)).
 - **日本語**: Original decrypted 2006 SE script text directly from `text.lb5`.
 
 ### Engine

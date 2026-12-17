@@ -163,7 +163,7 @@ export function evalExpr(exprStr, vars, arrays) {
 import { SAVE_PLACES } from './panel-data.js';
 import { ROUTE, choiceKey } from './flow.js';
 import { at } from './site.js';
-import { isPatchLang } from './asset-paths.js';
+import { skips2006 } from './asset-paths.js';
 
 // Click pacing: what may run in a gap between two lines for it to count as silence it can skip
 const SILENT_GAP = /^(%face(2|X|close|closeAll|Formation)?|%timer\.(wait|delta))$/;
@@ -182,9 +182,9 @@ const BACK_LABEL = '戻る'; // first item of each of those lists, fixed in the 
 // and select02.style 2,0,0): a column from the bottom up, Return lowest.
 const SETTINGS_LIST = { x: 0, y: -50, style: [2, 0, 0] };
 // The select02 row shows these in the reader's language (ui-words.js), as it does the scripts' labels.
-// The scenes the 2006 edition added. The translations of the 1997 edition (Russian, Spanish) have no lines
-// for them, so in those languages the story goes round them: a load of one goes on to the scene it would have led to, and a choice that leads
-// into one is not offered.
+// The scenes the 2006 edition added. Spanish, a translation of the 1997 edition, has no lines for them, so
+// in it the story goes round them (skips2006): a load of one goes on to the scene it would have led to, and a
+// choice that leads into one is not offered.
 const SE_ONLY = new Set(['ja001', 'ja002', 'ja003']);
 const TIMER_PERIOD_MS = 14;  // period of the engine's multimedia timer (timeSetEvent at 0x456837)
 
@@ -850,7 +850,7 @@ export class ScriptVM {
           let targetStem = ins.target.replace(/\.[^.]+$/, '').toLowerCase();
           let nextSc;
           try {
-            if (isPatchLang(this.lang)) targetStem = await this._pastSeOnly(targetStem);
+            if (skips2006(this.lang)) targetStem = await this._pastSeOnly(targetStem);
             if (token !== this.runToken) return;
             nextSc = await this.fetchScript(targetStem);
           } catch (err) {
@@ -964,7 +964,7 @@ export class ScriptVM {
     return next?.op === 'goto' && next.target === '通常のゲームを始める';
   }
 
-  /** Where a load of `stem` goes in Russian and Spanish: past the 2006 scenes to the one they lead on to. */
+  /** Where a load of `stem` goes in Spanish: past the 2006 scenes to the one they lead on to. */
   async _pastSeOnly(stem) {
     for (let n = 0; SE_ONLY.has(stem) && n < 4; n++) {
       const sc = await this.fetchScript(stem);
@@ -1716,7 +1716,7 @@ export class ScriptVM {
       // The list stays in place until an item is picked, so that a save made with the window open holds it.
       let items = this.pendingSelects.slice(0, 12); // the window holds twelve items (0x413422)
       const all = items;
-      if (isPatchLang(this.lang)) {
+      if (skips2006(this.lang)) {
         const kept = items.filter((it) => !this._leadsToSeOnly(it.target));
         if (kept.length) items = kept;
       }

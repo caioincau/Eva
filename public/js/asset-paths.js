@@ -33,13 +33,26 @@ export function soundOrder(arc) {
 
 /**
  * The languages whose lines are a fan translation of the 1997 edition (its line pictures, data/<language>).
- * Neither has lines for the scenes the 2006 edition added, so the story goes round those in them.
+ * Neither patch has lines for the scenes the 2006 edition added.
  */
 export const PATCH_LANGS = ['ru', 'es'];
 export const isPatchLang = (lang) => PATCH_LANGS.includes(lang);
 
+/**
+ * The languages with no lines for the scenes the 2006 edition added, so the story goes round those in them.
+ * Russian has its own (data/lines.json), translated after the patch; they have no picture.
+ */
+export const SKIPS_2006 = ['es'];
+export const skips2006 = (lang) => SKIPS_2006.includes(lang);
+
 /** A name as the lookups take it: lower case, without its extension. */
 export const stemOf = (name) => String(name ?? '').trim().replace(/\.[^.]+$/, '').toLowerCase();
+
+/**
+ * A line of the scenes the 2006 edition added (ja001, ja002, ja003, and the two lines of ava039b that lead
+ * into ja003): its id begins with j. No 1997 patch has a picture of one.
+ */
+export const is2006Line = (id) => stemOf(id).startsWith('j');
 
 const MISSING = '/g/missing';  // a static copy's address for a file it does not have: its 404
 
