@@ -187,20 +187,23 @@ html, body {
   opacity: 1;
 }
 
-/* A short notice from the port, in the manner of the game's displays */
+/* A short notice from the port, in the manner of the game's displays. A touch on it goes to the game under it,
+   and on a phone, where the game's pixels are small, its lettering stays large enough to read. */
 .stage-toast {
   position: absolute;
   top: calc(var(--u) * 14);
   left: 50%;
   transform: translateX(-50%);
   z-index: 25;
+  pointer-events: none;
+  width: max-content;
   max-width: 90%;
   padding: calc(var(--u) * 5) calc(var(--u) * 16);
   background: rgba(0, 0, 0, 0.86);
   border: calc(var(--u) * 1.5) solid var(--hud);
   color: #f4f4ec;
   font-family: "Times New Roman", Times, "Hiragino Mincho ProN", "Yu Mincho", serif;
-  font-size: calc(var(--u) * 16);
+  font-size: max(calc(var(--u) * 16), 14px);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-align: center;

@@ -69,6 +69,8 @@ On a touch screen every one of these has a gesture ([public/js/main.js](public/j
 
 Language and full screen are in the Pause Panel and the title screen's settings, in place of `L` and `Alt`+`Enter`.
 
+In a browser, the first scene played after the page is loaded shows a hint at the top of the picture for six seconds: swipe down to open the Pause Panel. It is shown to a finger only, and goes as soon as the panel opens. The apps do not show it.
+
 While a finger is in use, small targets take a finger-sized area: the album's close button is drawn twice the size, and the exploration bar's System and Reset buttons, menu rows, the Pause Panel's tab, rows and scroll bars, and the save panel's scroll arrows and bar all take a wider touch. The hints in the Pause Panel and under an album picture name the gestures in place of the mouse buttons. Moving a mouse puts everything back to the mouse sizes.
 
 ### Phones and Tablets

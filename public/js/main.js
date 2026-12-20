@@ -412,6 +412,7 @@ const EXTRA_UI_LABELS = {
     verbLook: 'LOOK', verbTalk: 'TALK', verbThink: 'THINK', verbMove: 'MOVE', verbSelect: 'PICK',
     ended: 'The game has been closed. Reload the page to start it again.',
     scriptWait: 'The next scene could not be loaded. Trying again…',
+    swipeHint: 'Swipe down to open the Pause Panel',
   },
   ru: {
     returnTitle: 'В главное меню', exitGame: 'Выйти из игры', resume: 'Продолжить игру', pause: 'Пауза',
@@ -430,6 +431,7 @@ const EXTRA_UI_LABELS = {
     verbLook: 'СМОТРЕТЬ', verbTalk: 'ГОВОРИТЬ', verbThink: 'ДУМАТЬ', verbMove: 'ИДТИ', verbSelect: 'ВЫБРАТЬ',
     ended: 'Игра закрыта. Обновите страницу, чтобы запустить её снова.',
     scriptWait: 'Не удалось загрузить следующую сцену. Повторная попытка…',
+    swipeHint: 'Проведите пальцем вниз, чтобы открыть панель паузы',
   },
   es: {
     returnTitle: 'Volver al título', exitGame: 'Salir del juego', resume: 'Reanudar partida', pause: 'Pausa',
@@ -448,6 +450,7 @@ const EXTRA_UI_LABELS = {
     verbLook: 'MIRAR', verbTalk: 'HABLAR', verbThink: 'PENSAR', verbMove: 'IR', verbSelect: 'ELEGIR',
     ended: 'El juego se ha cerrado. Recarga la página para iniciarlo de nuevo.',
     scriptWait: 'No se pudo cargar la siguiente escena. Reintentando…',
+    swipeHint: 'Desliza hacia abajo para abrir el panel de pausa',
   },
   ja: {
     returnTitle: 'タイトルへ戻る', exitGame: 'ゲーム終了', resume: 'ゲーム再開', pause: 'ポーズ',
@@ -466,6 +469,7 @@ const EXTRA_UI_LABELS = {
     verbLook: '見る', verbTalk: '話す', verbThink: '考える', verbMove: '移動', verbSelect: '選択',
     ended: 'ゲームを終了しました。再開するにはページを再読み込みしてください。',
     scriptWait: '次のシーンを読み込めませんでした。再試行しています…',
+    swipeHint: '下にスワイプするとポーズパネルが開きます',
   },
 };
 // the words of the Font setting's choices (fonts.js)
@@ -784,6 +788,7 @@ const vm = new ScriptVM({
       if (notePicksFrom(vm.vars)) persistFlow();
       stage.pause.refresh();
       prefetch.ahead();
+      showSwipeHint();
     },
     // Start on the title menu (the port's own): New Game or Continue, which loads the quick save. With no
     // quick save there is nothing to ask and the game starts. Resolves to 0, 1, or -1 for a right click.
@@ -945,8 +950,27 @@ const TOUCH_SLOP = 10;
 // A stroke down that opens the pause panel: this many of the game window's 666 rows, or more
 const SWIPE_ROWS = 100;
 
+// In a browser, the first scene played after the page is loaded says at the top of the picture how a finger
+// opens the pause panel. It goes after SWIPE_HINT_MS, or as soon as the panel opens. With a mouse it is not
+// shown: there the swipe does nothing.
+const SWIPE_HINT_MS = 6000;
+let swipeHintDue = !inApp;
+let swipeHintText = '';     // as it was shown: the notice may say something else by the time the panel opens
+
+function showSwipeHint() {
+  if (!swipeHintDue || !stage.finger || !canPause()) return;
+  swipeHintDue = false;
+  swipeHintText = t('swipeHint');
+  showToast(swipeHintText, SWIPE_HINT_MS);
+}
+
+function hideSwipeHint() {
+  if (swipeHintText && stageToast.textContent === swipeHintText) stageToast.hidden = true;
+}
+
 function openPause() {
   if (!canPause() || stage.pause.visible) return;
+  hideSwipeHint();
   pauseHeld = true;
   kickOnResume = false;
   syncPauseState();
