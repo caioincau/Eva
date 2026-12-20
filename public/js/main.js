@@ -72,7 +72,6 @@ const frame = document.querySelector('.viewport-frame');
 const movieOverlay = $('movie-overlay');
 const openingVideo = $('opening-video');
 const logoOverlay = $('logo-overlay');
-const logoPicture = $('logo-picture');
 const frontRoot = $('front');
 let front = null;            // the page the port opens on (front.js)
 const stageToast = $('stage-toast');
@@ -669,12 +668,33 @@ function playOpeningMovie() {
   });
 }
 
-// ---- The logo before the game, in Russian ----
-// The port's own: started in Russian, the game shows this logo first, on black, before the maker logos of
-// start.txt. It fades in, stands and fades out; a click or Space / Enter / Esc ends it early, as with the movie.
-const RU_LOGO = { src: '/img/evanotend.webp', fadeMs: 600, standMs: 2600, waitMs: 4000 };
+// ---- The translators' cards before the game, in Russian ----
+// The port's own: started in Russian, the game shows its translators first, on black, before the maker logos of
+// start.txt: the two groups' logos, then who did what. Each card fades in, stands and fades out; a click or
+// Space / Enter / Esc goes on to the next, and from the last to the game.
+const RU_CARDS = [
+  { src: '/img/ru-logos.webp', alt: 'Living FLCL, EvaNotEnd.com', standMs: 2600 },
+  {
+    src: '/img/ru-team.webp',
+    alt: 'Команда проекта: EclipseZeta, roxfan, Rock Head, mux_meg, serkl, X-Reiless, Rosetau. '
+      + 'Перевод особого издания: Misato, Игорь Морозов, waifwu.',
+    standMs: 5000,
+  },
+];
+const CARD_FADE_MS = 600; // as .logo-overlay img in styles.css
+const CARD_WAIT_MS = 4000;
 
-function showRussianLogo() {
+async function showRussianCards() {
+  // all are asked for at once, so that the next is there when the one before it goes
+  const pictures = RU_CARDS.map(({ src, alt }) => Object.assign(new Image(), { src, alt }));
+  logoOverlay.replaceChildren(...pictures);
+  logoOverlay.hidden = false;
+  for (const [i, picture] of pictures.entries()) await showCard(picture, RU_CARDS[i].standMs);
+  logoOverlay.hidden = true;
+  logoOverlay.replaceChildren();
+}
+
+function showCard(picture, standMs) {
   return new Promise((resolve) => {
     let over = false;
     const timers = [];
@@ -685,39 +705,30 @@ function showRussianLogo() {
       timers.forEach(clearTimeout);
       logoOverlay.removeEventListener('mousedown', end);
       window.removeEventListener('keydown', onKey, true);
-      logoPicture.onload = null;
-      logoPicture.onerror = null;
-      logoPicture.classList.remove('shown');
-      logoOverlay.hidden = true;
+      picture.remove();
       resolve();
     };
     const onKey = (e) => {
       if (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'Escape') return;
       e.preventDefault();
       e.stopPropagation();
-      end();
+      if (!e.repeat) end(); // a key held down goes on by one card, not through them all
     };
     const fadeOut = () => {
-      logoPicture.classList.remove('shown');
-      later(end, RU_LOGO.fadeMs);
+      picture.classList.remove('shown');
+      later(end, CARD_FADE_MS);
     };
     const fadeIn = () => {
       if (over) return;
-      logoPicture.onload = null;
-      void logoPicture.offsetWidth; // it is laid out unseen first, so that it fades in
-      logoPicture.classList.add('shown');
-      later(fadeOut, RU_LOGO.fadeMs + RU_LOGO.standMs);
+      void picture.offsetWidth; // it is laid out unseen first, so that it fades in
+      picture.classList.add('shown');
+      later(fadeOut, CARD_FADE_MS + standMs);
     };
-    logoPicture.classList.remove('shown');
-    logoOverlay.hidden = false;
     logoOverlay.addEventListener('mousedown', end);
     window.addEventListener('keydown', onKey, true);
-    // a picture that does not come is not waited for: the game starts without it
-    logoPicture.onload = fadeIn;
-    logoPicture.onerror = end;
-    later(() => { if (!logoPicture.classList.contains('shown')) end(); }, RU_LOGO.waitMs);
-    logoPicture.src = RU_LOGO.src;
-    if (logoPicture.complete && logoPicture.naturalWidth) fadeIn();
+    // a picture that does not come is not waited for: the game goes on without it
+    later(() => { if (!picture.classList.contains('shown')) end(); }, CARD_WAIT_MS);
+    picture.decode().then(fadeIn, end);
   });
 }
 
@@ -831,9 +842,9 @@ const prefetch = new Prefetcher({ vm, stage, lineUrl: linePictureUrl });
 stage.onLoad = (kind, name, extra) => prefetch.took(kind, name, extra);
 
 // ---- Starting, ending, and the port's jumps ----
-/** The program's start: start.txt, from the maker logos on; in Russian, the logo of showRussianLogo first. */
+/** The program's start: start.txt, from the maker logos on; in Russian, the cards of showRussianCards first. */
 async function bootGame() {
-  if (state.lang === 'ru') await showRussianLogo();
+  if (state.lang === 'ru') await showRussianCards();
   state.started = true;
   state.ended = false;
   state.script = 'start';
