@@ -269,6 +269,7 @@ gh release create v1.7.1 release/latest.yml release/GirlfriendOfSteel-Setup.exe 
 - **The names are the same in every release.** The site's Download buttons, and the Mac and Android apps' own notices of a newer version, are links to the newest release's `GirlfriendOfSteel-Setup.exe`, `GirlfriendOfSteel.dmg` and `GirlfriendOfSteel.apk`, so every release holds all three, under those names.
 - **Not uploaded:** what packing the Mac app writes beside the disk image (`latest-mac.yml`, `GirlfriendOfSteel.dmg.blockmap`). Nothing reads it.
 - **The release must be published**, not a draft or a pre-release, and be the one GitHub shows as the latest; the repository must be public, as an installed app asks GitHub without signing in.
+- **For Windows alone** (as 1.7.2 was): the Mac and Android apps go by the newest release's tag, the Windows updater by the version in that release's `latest.yml`. So the three Windows files go over those of the newest release, whose tag stays, and into a release of their own tagged with the new version and made with `--latest=false`, where the next update looks for their list of parts.
 - **Keep the older releases up:** an app that updates fetches the list of its own version's parts (`GirlfriendOfSteel-Setup.exe.blockmap`) from the release it came from.
 
 ### What Has Been Tried
