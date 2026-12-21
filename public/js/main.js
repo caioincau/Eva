@@ -1746,7 +1746,7 @@ function bindEvents() {
 
 // ---- Bootstrap ----
 async function init() {
-  setIcon().catch(() => {}); // Rei's face as the page's icon (icon.js)
+  setIcon().catch(() => {}); // Pen Pen as the page's icon (icon.js)
   loadSettings();
   document.documentElement.lang = state.lang;
   applyLayout();

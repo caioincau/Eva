@@ -1,12 +1,9 @@
 /**
- * The page's icon: Rei's face, cut from the game's own picture of her face in the plug suit (rei1b, of the
- * 455 x 512 set), as the rest of the game's pictures come from the game's files. Made in the page, so the
- * port carries no copy of it: the tab's icon, and the one a phone puts on its home screen.
+ * The page's icon: Pen Pen, the original icon (img/icon.png, a smaller copy of desktop/icon/penpen.png).
+ * The tab's icon keeps its clear background; the one a phone puts on its home screen stands on black, since
+ * a phone fills a clear background with a colour of its own.
  */
 import { at } from './site.js';
-
-const FACE = 'rei1b';
-const CROP = { x: 120, y: 125, size: 230 }; // the face, from the fringe to the chin
 
 function linkTo(rel, href) {
   let link = document.querySelector(`link[rel="${rel}"]`);
@@ -19,20 +16,24 @@ function linkTo(rel, href) {
   link.href = href;
 }
 
-/** Sets the icons once the face is in; a face that does not come leaves the browser's own. */
+/** Sets the icons once the picture is in; a picture that does not come leaves the browser's own. */
 export async function setIcon() {
   const img = new Image();
-  img.src = at(`/api/face/${FACE}`);
+  img.src = at('/img/icon.png');
   await img.decode();
-  const made = (n) => {
+  const made = (n, background) => {
     const c = document.createElement('canvas');
     c.width = n;
     c.height = n;
     const g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
-    g.drawImage(img, CROP.x, CROP.y, CROP.size, CROP.size, 0, 0, n, n);
+    if (background) {
+      g.fillStyle = background;
+      g.fillRect(0, 0, n, n);
+    }
+    g.drawImage(img, 0, 0, n, n);
     return c.toDataURL('image/png');
   };
   linkTo('icon', made(64));
-  linkTo('apple-touch-icon', made(180));
+  linkTo('apple-touch-icon', made(180, '#000'));
 }

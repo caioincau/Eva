@@ -208,7 +208,7 @@ npm install
 npm start
 ```
 
-runs it from the folder. Packing cuts the app's icon from the game's own picture of Rei first, as the page cuts its tab icon.
+runs it from the folder. Packing draws the app's icon first, Pen Pen, the original icon (`desktop/icon/penpen.png`; the page's tab icon is a smaller copy of it).
 
 **Windows.** `npm run build:win` packs the Windows installer into `desktop/release/`, some 890 MB; it can be built on a Mac, which needs nothing more for it. The installer is for the person who runs it and asks for no administrator; it is not signed, so Windows shows its "unknown publisher" notice the first time.
 
