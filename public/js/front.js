@@ -21,8 +21,8 @@ import { at, staticCopy } from './site.js';
 
 // the port's apps do not show this page: they open on the game itself (main.js, init)
 const TABS = ['about', 'download', 'play', 'games'];
-const LANGS = ['en', 'ru', 'es', 'ja'];
-const LANG_NAMES = { en: 'English', ru: 'Русский', es: 'Español', ja: '日本語' };
+const LANGS = ['en', 'ru', 'es', 'pt', 'ja'];
+const LANG_NAMES = { en: 'English', ru: 'Русский', es: 'Español', pt: 'Português (BR)', ja: '日本語' };
 const REPO = 'https://github.com/waifwu/Eva';
 const REPO_TEXT = 'github.com/waifwu/Eva';
 // The ports of two more games, on Play More: each a site of its own, which links back to this one.
@@ -181,6 +181,7 @@ const WORDS = {
         en: 'Subtitles from the PSP fan translation',
         ru: 'Translation by Living FLCL, Evangelion Not End and Планета\u00a0Мисато',
         es: 'Subtitles from the Spanish patch for the 1997 edition; scenes new in 2006 are skipped',
+        pt: 'Subtitles and menus in Brazilian Portuguese',
         ja: 'The original Japanese script',
       },
       controls: 'Controls',
@@ -314,6 +315,7 @@ const WORDS = {
         en: 'Субтитры из любительского перевода для PSP',
         ru: 'Перевод: Living FLCL, Evangelion Not End и Планета\u00a0Мисато',
         es: 'Субтитры из испанского перевода издания 1997 года; сцены, добавленные в 2006 году, пропускаются',
+        pt: 'Субтитры и меню на бразильском португальском',
         ja: 'Оригинальный японский текст',
       },
       controls: 'Управление',
@@ -448,6 +450,7 @@ const WORDS = {
         en: 'Subtítulos de la traducción de aficionados para PSP',
         ru: 'Traducción de Living FLCL, Evangelion Not End y Планета\u00a0Мисато',
         es: 'Subtítulos del parche español para la edición de 1997; se omiten las escenas nuevas de 2006',
+        pt: 'Subtítulos y menús en portugués de Brasil',
         ja: 'El texto original en japonés',
       },
       controls: 'Controles',
@@ -581,6 +584,7 @@ const WORDS = {
         en: 'PSP版ファン翻訳の英語字幕',
         ru: '翻訳：Living FLCL、Evangelion Not End、Планета\u00a0Мисато',
         es: '1997年版用スペイン語パッチの字幕（2006年の新しいシーンは省略）',
+        pt: 'ブラジルポルトガル語の字幕とメニュー',
         ja: 'オリジナルの日本語テキスト',
       },
       controls: '操作',
@@ -606,6 +610,141 @@ const WORDS = {
         ['ポーズパネルの設定', '言語・フルスクリーン'],
       ],
       failed: 'ゲームを読み込めませんでした：',
+    },
+  },
+  pt: {
+    title: { main: 'Neon Genesis Evangelion: Girlfriend of Steel', se: 'Special Edition', text: 'Neon Genesis Evangelion: Girlfriend of Steel Special Edition' },
+    tabsLabel: 'Páginas',
+    tabs: { about: 'Sobre', download: 'Baixar', play: 'Jogar', games: 'Mais jogos' },
+    games: {
+      go: 'Jogar',
+      list: {
+        second: {
+          title: 'Girlfriend of Steel 2nd',
+          text: 'A sequência, o jogo de PC da GAINAX de 2003. Dá para jogar em inglês, russo, espanhol, português ou japonês, com histórico de falas e um fluxograma das rotas. Há apps para Windows, macOS e Android.',
+        },
+        secret: {
+          title: 'Secret of Evangelion',
+          text: 'A visual novel de 2006 para PlayStation 2, com as vozes, artes, músicas e filmes originais em japonês. Dá para jogar em inglês, espanhol ou japonês. Há apps para Windows, macOS e Android.',
+        },
+      },
+    },
+    credits: {
+      en: { title: 'Tradução em inglês', text: 'As legendas e escolhas em inglês são uma versão editada da tradução de fãs para PSP de Mugi e xyz. A tradução deles:' },
+      ru: { title: 'Tradução em russo', text: 'As legendas em russo vêm da tradução de fãs de:' },
+      es: { title: 'Tradução em espanhol', text: 'As legendas em espanhol vêm da tradução de fãs da Fansubs of Steel: Masterjuantex traduziu a partir do inglês de EclipseZeta, e roxfan editou e remontou.' },
+      pt: { title: 'Tradução em português', text: 'As legendas e os menus em português do Brasil desta versão.' },
+    },
+    heads: { about: 'Sobre', download: 'Baixar', play: 'Jogar', games: 'Mais jogos' },
+    status: 'VERSÃO WEB',
+    foot: {
+      about: 'Esc numa cena abre o painel de pausa',
+      download: '',
+      play: 'Escolha um idioma e clique em Começar',
+      games: 'Cada jogo é um site à parte, com os próprios jogos salvos',
+    },
+    about: {
+      lead: [
+        'Uma versão de Neon Genesis Evangelion: Girlfriend of Steel Special Edition, o lançamento de 2006 para Windows, que roda no navegador.',
+        'Ela executa os 62 scripts do próprio jogo com os arquivos originais: imagens, vozes, música, menus e tempo são os do original, em inglês, russo, espanhol, português ou japonês.',
+      ],
+      files: {
+        site: ' Este site já traz os arquivos do jogo, então não há nada para instalar e não é preciso ter uma cópia do jogo.',
+        folder: ' Ela lê os arquivos de uma cópia da Special Edition de 2006, numa pasta deste computador.',
+      },
+      addsTitle: 'O que esta versão acrescenta',
+      addsLead: 'Os extras ficam no painel de pausa, que o Esc abre numa cena. Ele foi feito com a arte do painel de salvamento, então parece um painel do próprio jogo.',
+      main: [
+        {
+          where: 'Painel de pausa ▸ Fluxograma',
+          title: 'Fluxograma',
+          text: 'As cinco escolhas da história num só quadro, do prólogo aos finais. A resposta escolhida nesta partida fica acesa, e um clique numa escolha volta a ela com a janela aberta.',
+          shot: 'O fluxograma no começo da história: os primeiros capítulos e, depois, uma escolha ainda não lida',
+        },
+        {
+          where: 'Painel de pausa ▸ Dica',
+          title: 'Dica',
+          text: 'Nas partes de exploração, o menor número de ações de olhar, falar, pensar e ir que fazem a história seguir de onde você está. Ela joga adiante numa cópia da sua partida, então o que você já viu conta.',
+          shot: 'A página de dica nos armários de sapato da escola: ir ao corredor, depois à sala, e a história segue',
+        },
+        {
+          where: 'Configurações ▸ Layout',
+          title: 'Layout amplo',
+          text: 'As cenas da história ocupam a janela do navegador, com as falas e os rostos sobre a imagem em vez de numa faixa preta embaixo. O layout original fica a um clique.',
+          shot: 'Uma cena da escola no layout amplo, com o rosto e a fala sobre a imagem',
+        },
+      ],
+      more: [
+        { title: 'Pular', text: 'Segure Ctrl para pular. A voz acompanha, então a cena segue de onde você soltar.' },
+        { title: 'Salvar e carregar rápido', text: 'Nas teclas luminosas do painel de pausa. Um carregamento rápido retoma a cena de onde ela foi salva.' },
+        { title: 'Histórico e salto de capítulo', text: 'Releia falas anteriores ou pule para qualquer capítulo ou final que você já alcançou.' },
+        { title: 'Cinco idiomas', text: 'Japonês da edição de 2006, inglês de uma tradução de fãs da versão de PSP, russo e espanhol de patches de fãs da edição de 1997, e português do Brasil desta versão. A tecla L troca na hora, inclusive o logo do título, os menus e os painéis.' },
+        { title: 'Fonte', text: 'As falas, as escolhas e o histórico usam uma fonte sem serifa; Configurações ▸ Fonte troca para uma com serifa, uma arredondada ou a letra original do jogo. O texto em russo e espanhol dos patches foi lido das imagens das falas.' },
+        { title: 'Ritmo', text: 'Com as vozes, como no original, ou Com clique, em que um clique pula o resto da voz da fala.' },
+        { title: 'Arquivos de jogo salvo', text: 'Exporte seus jogos salvos para um arquivo e importe de novo.' },
+        { title: 'Som limpo', text: 'Tocado com Web Audio: sem estalo quando um som para e sem falha quando o ambiente se repete.' },
+        { title: 'Álbum', text: 'A rodinha do mouse amplia em torno do ponteiro, e uma miniatura bloqueada não impede mais as outras de responder.' },
+      ],
+      builtTitle: 'Como foi feito',
+      built: [
+        'O servidor é um programa pequeno em Node.js, sem pacotes npm. Ele abre os arquivos do jogo e decodifica o que a página pede na hora: imagens BP3, animações ZDF, o texto dos scripts e das legendas, e som WAV enviado em partes.',
+        'No navegador, um motor de scripts executa os scripts do jogo com variáveis, ramificações, menus de exploração e janelas de escolha. Um palco em canvas desenha as cenas e os painéis originais de título, configurações, álbum e salvamento, e a Web Audio API toca o som nos níveis e fades do original.',
+        'Para rodar você mesmo, precisa do Node.js 20 ou mais novo e da pasta do jogo; depois, npm start.',
+      ],
+      source: 'Código-fonte',
+    },
+    download: {
+      get: 'Baixar',
+      apps: {
+        windows: {
+          title: 'Windows',
+          text: 'O jogo inteiro num instalador, com cerca de 890 MB. Roda sem conexão, guarda os jogos salvos no seu computador e se atualiza sozinho.',
+          note: 'O instalador não é assinado, então o Windows mostra um aviso de "editor desconhecido" na primeira vez: escolha Mais informações e depois Executar assim mesmo.',
+        },
+        mac: {
+          title: 'macOS',
+          text: 'O jogo inteiro num app, com cerca de 900 MB, para Macs com chip da Apple (M1 ou mais novo) no macOS 13 ou mais novo; não roda em Macs Intel. Roda sem conexão, guarda os jogos salvos no seu Mac e avisa quando sai uma versão nova.',
+          note: 'O app não é assinado com um certificado da Apple, então o macOS não abre na primeira vez. Tente abrir e feche o aviso; depois abra Ajustes do Sistema > Privacidade e Segurança e, em Segurança, escolha Abrir Mesmo Assim. Isso só é preciso uma vez.',
+        },
+        android: {
+          title: 'Android',
+          text: 'O jogo inteiro num app, com cerca de 790 MB, para Android 8 ou mais novo. Roda sem conexão, guarda os jogos salvos no seu celular e avisa quando sai uma versão nova.',
+          note: 'Ele é instalado a partir deste arquivo, não de uma loja, então o Android pede uma vez que você permita ao navegador instalar apps.',
+        },
+      },
+    },
+    play: {
+      language: 'Idioma',
+      langs: {
+        en: 'Legendas da tradução de fãs para PSP',
+        ru: 'Tradução de Living FLCL, Evangelion Not End e Планета\u00a0Мисато',
+        es: 'Legendas do patch em espanhol da edição de 1997; as cenas novas de 2006 são puladas',
+        pt: 'Legendas e menus em português do Brasil',
+        ja: 'O roteiro original em japonês',
+      },
+      controls: 'Controles',
+      keys: [
+        ['Clique, Espaço, Enter', 'Próxima fala'],
+        ['Ctrl (segurar)', 'Pular'],
+        ['Esc', 'Painel de pausa'],
+        ['Clique direito', 'Voltar'],
+        ['Rodinha', 'Rolar uma lista, ampliar uma imagem do álbum'],
+        ['Botão do meio', 'A imagem do álbum inteira de novo'],
+        ['L', 'Trocar de idioma'],
+        ['Alt + Enter', 'Tela cheia'],
+      ],
+      touch: 'Tela sensível ao toque',
+      touchKeys: [
+        ['Toque', 'Próxima fala, ou o botão sob o dedo'],
+        ['Deslizar para baixo, a aba PAUSA', 'Painel de pausa'],
+        ['Tocar e segurar', 'Voltar, como um clique direito'],
+        ['Dois dedos (segurar)', 'Pular'],
+        ['Arrastar', 'Medidores, barras de rolagem, listas'],
+        ['Beliscar, arrastar', 'Ampliar e mover uma imagem do álbum'],
+        ['Toque com dois dedos', 'A imagem do álbum inteira de novo'],
+        ['Painel de pausa, Configurações', 'Idioma, tela cheia'],
+      ],
+      failed: 'Não foi possível carregar o jogo:',
     },
   },
 };

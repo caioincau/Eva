@@ -1,0 +1,33 @@
+{
+  "about": "The Brazilian Portuguese words for the choices and the exploration menu, by the game's own English label, in the wording of the lines. A label not here is shown as the game has it.",
+  "select": {
+    "Kaji Ryoji-san": "Ryoji Kaji",
+    "Aoba Shigeru-san": "Shigeru Aoba",
+    "Ikari Shinji-kun": "Shinji Ikari",
+    "The summit of Komagatake": "O topo do Monte Komagatake",
+    "The pirate ship of never-never land": "O navio pirata da Terra do Nunca",
+    "Yumoto hot springs": "As termas de Yumoto",
+    "And finally、 Yumoto hot springs": "E, por fim, as termas de Yumoto",
+    "And finally、 the pirate ship of never-never land": "E, por fim, o navio pirata da Terra do Nunca",
+    "And finally、 the summit of Komagatake": "E, por fim, o topo do Monte Komagatake",
+    "Think about Misato-san and Asuka": "Preciso pensar na Misato e na Asuka",
+    "No. I must think about Kirishima-sans feelings": "Não... também tenho que pensar no que a Kirishima sente",
+    "Asuka is on my mind...": "Será que eu gosto da Asuka...?",
+    "Maybe I should wait for Mana...": "Vai que a Mana esteja me esperando...",
+    "Lets ask Kaji-san...": "Melhor eu falar com o Kaji...",
+    "I cant take this anymore...": "Eu não aguento mais isso...",
+    "For example、 should we leave?": "Tipo... a gente sai daqui?",
+    "Or go to the roof?": "Ou sobe no terraço?"
+  },
+  "cmnd": {
+    "Rear of the Tennis Court": "Atrás da quadra de tênis",
+    "Shoe Cupboard": "Armários de sapato",
+    "Mens Locker Room": "Vestiário masculino",
+    "Toilet": "Banheiro",
+    "Central Tactical Control Room": "Central de comando",
+    "Dr. Akagi Laboratory": "Laboratório da Dra. Akagi",
+    "Talk to Misato-san": "Falar com a Misato",
+    "Talk to Ritsuko-san": "Falar com a Ritsuko",
+    "Talk to Kaji-san": "Falar com o Kaji"
+  }
+}
