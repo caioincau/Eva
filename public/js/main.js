@@ -510,12 +510,12 @@ function localizeSpeaker(rawJp) {
 
 /**
  * A command's or a choice's label in the language played, by the game's English one: Russian has its tables at
- * the top of the translations (`cmnd`, `select`), Spanish and English under `es` and `en`.
+ * the top of the translations (`cmnd`, `select`), Spanish, Portuguese and English under `es`, `pt` and `en`.
  */
 function localizeLabel(kind, labelEn, labelJp) {
   if (state.lang === 'ja') return labelJp || labelEn;
   const table = state.lang === 'ru' ? state.translations?.[kind] : state.translations?.[state.lang]?.[kind];
-  return table?.[labelEn] || (state.lang === 'pt' ? state.translations?.ptWords?.[kind]?.[labelEn] : undefined) || labelEn;
+  return table?.[labelEn] || labelEn;
 }
 
 const localizeCmndLabel = (labelEn, labelJp) => localizeLabel('cmnd', labelEn, labelJp);
@@ -529,7 +529,7 @@ function showToast(msg, ms = 2000) {
 }
 
 // ---- The lines' text ----
-// The English, Russian and Spanish lines are shown as pictures, as in the game. Their text is asked for
+// The English, Russian, Spanish and Portuguese lines are shown as pictures, as in the game. Their text is asked for
 // once a font other than the original's is picked, and the lines are then lettered in that font. Russian
 // asks for it with the original's too: its lines of the 2006 scenes have no picture (letteredLine).
 let linesText = null;        // { en, ru, es, pt } once it has come, false if the server has none

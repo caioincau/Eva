@@ -258,15 +258,6 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
     if (pt.ui) translations.ui = { ...translations.ui, pt: pt.ui };
     translations.pt = { cmnd: pt.cmnd || {}, select: pt.select || {} };
   }
-  const ptWordsPath = path.join(PT_DIR, 'words.json');
-  if (fs.existsSync(ptWordsPath)) {
-    const ptWords = JSON.parse(fs.readFileSync(ptWordsPath, 'utf-8'));
-    translations.pt = {
-      cmnd: { ...(ptWords.cmnd || {}), ...(translations.pt?.cmnd || {}) },
-      select: { ...(ptWords.select || {}), ...(translations.pt?.select || {}) },
-    };
-    translations.ptWords = { cmnd: ptWords.cmnd || {}, select: ptWords.select || {} };
-  }
 
   const linesTextNow = readLinesText();
   const enLines = new Map(Object.entries(linesTextNow?.en || {}));

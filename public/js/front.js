@@ -46,7 +46,8 @@ const APP_ORDER = /Android/i.test(navigator.userAgent) ? ['android', 'windows', 
 // Pictures of the port's three main extras, taken from the port early in the story (Chapters 1 and 2).
 // Whose the fan translations are. English: the PSP translation, where its makers publish it. Russian: the pages of those it came
 // from, by the names they go by: the two the 1997 patch came from, and Планета Мисато, who translated the scenes new in 2006. Spanish: the
-// patch names its makers in its own first lines, which the credit's words repeat; it has no site to link.
+// patch names its makers in its own first lines, which the credit's words repeat; it has no site to link. Portuguese:
+// who contributed it to the port.
 const CREDITS = {
   en: [{ name: 'github.com/tehmugi/patches_release', href: 'https://github.com/tehmugi/patches_release' }],
   ru: [
@@ -55,6 +56,7 @@ const CREDITS = {
     { name: 'Планета Мисато', href: 'https://vk.ru/ourlittleplanet' },
   ],
   es: [],
+  pt: [{ name: 'Caio', href: 'https://github.com/caioincau' }],
 };
 
 const SHOTS = [
@@ -94,6 +96,7 @@ const WORDS = {
       en: { title: 'English translation', text: 'The English subtitles and choices are an edited version of the PSP fan translation by Mugi and xyz. Their translation:' },
       ru: { title: 'Russian translation', text: 'The Russian subtitles come from the fan translation by:' },
       es: { title: 'Spanish translation', text: 'The Spanish subtitles come from the fan translation by Fansubs of Steel: Masterjuantex translated it from EclipseZeta\'s English, and roxfan edited and rebuilt it.' },
+      pt: { title: 'Portuguese translation', text: 'The Brazilian Portuguese subtitles and menus were contributed to this port by:' },
     },
     heads: { about: 'About', download: 'Download', play: 'Play', games: 'Play More' },
     status: 'WEB PORT',
@@ -106,7 +109,7 @@ const WORDS = {
     about: {
       lead: [
         'A port of Neon Genesis Evangelion: Girlfriend of Steel Special Edition, the 2006 Windows release, that plays in a web browser.',
-        'It runs the game\'s own 62 scripts on the game\'s own files: the pictures, voices, music, menus and timing are the original\'s, in English, Russian, Spanish or Japanese.',
+        'It runs the game\'s own 62 scripts on the game\'s own files: the pictures, voices, music, menus and timing are the original\'s, in English, Russian, Spanish, Portuguese or Japanese.',
       ],
       // the end of the last lead paragraph, so it starts with the space between the two (Japanese has none):
       // where the game's files come from, a static copy such as the site or a folder on the server's computer
@@ -140,7 +143,7 @@ const WORDS = {
         { title: 'Skip', text: 'Hold Ctrl to skip. The voice keeps in step, so the scene goes on from where you let go.' },
         { title: 'Quick save and load', text: 'On the Pause Panel\'s lamp keys. A quick load plays the scene on from where it was saved.' },
         { title: 'Log and chapter jump', text: 'Read back past lines, or jump to any chapter or ending you have reached.' },
-        { title: 'Four languages', text: 'Japanese from the 2006 edition, English from a fan translation of the PSP version, Russian and Spanish from fan patches for the 1997 edition. The L key switches at once, the title logo, menus and panels included.' },
+        { title: 'Five languages', text: 'Japanese from the 2006 edition, English from a fan translation of the PSP version, Russian and Spanish from fan patches for the 1997 edition, and Brazilian Portuguese translated for this port. The L key switches at once, the title logo, menus and panels included.' },
         { title: 'Font', text: 'The lines, the choices and the log are lettered in a sans-serif face; Settings ▸ Font changes it to a serif or rounded one, or to the game\'s own lettering. The patches\' Russian and Spanish text was read from their line pictures.' },
         { title: 'Pacing', text: 'Voice Sync as in the original, or Click, where a click skips the rest of a line\'s voice.' },
         { title: 'Save files', text: 'Export your saves to a file and import them again.' },
@@ -230,6 +233,7 @@ const WORDS = {
       en: { title: 'Английский перевод', text: 'Английские субтитры и варианты выбора: отредактированная версия любительского перевода для PSP, авторы Mugi и xyz. Их перевод:' },
       ru: { title: 'Русский перевод', text: 'Русские субтитры взяты из любительского перевода команд:' },
       es: { title: 'Испанский перевод', text: 'Испанские субтитры взяты из любительского перевода команды Fansubs of Steel: Masterjuantex перевёл игру с английского перевода EclipseZeta, а roxfan отредактировал и собрал перевод.' },
+      pt: { title: 'Португальский перевод', text: 'Субтитры и меню на бразильском португальском добавлены в этот порт благодаря:' },
     },
     heads: { about: 'Об игре', download: 'Скачать', play: 'Играть', games: 'Ещё игры' },
     status: 'ВЕБ-ВЕРСИЯ',
@@ -242,7 +246,7 @@ const WORDS = {
     about: {
       lead: [
         'Порт Neon Genesis Evangelion: Girlfriend of Steel Special Edition, издания для Windows 2006 года, который работает в браузере.',
-        'Он исполняет 62 сценария самой игры на её собственных файлах: картинки, голоса, музыка, меню и тайминги остаются как в оригинале, на английском, русском, испанском или японском.',
+        'Он исполняет 62 сценария самой игры на её собственных файлах: картинки, голоса, музыка, меню и тайминги остаются как в оригинале, на английском, русском, испанском, португальском или японском.',
       ],
       files: {
         site: ' Этот сайт отдаёт файлы игры вместе с портом, так что ничего не нужно устанавливать и своя копия игры не нужна.',
@@ -274,7 +278,7 @@ const WORDS = {
         { title: 'Пропуск', text: 'Удерживайте Ctrl. Голос идёт в такт, и сцена продолжается с того места, где вы отпустили клавишу.' },
         { title: 'Быстрое сохранение и загрузка', text: 'На клавишах-лампах панели паузы. Быстрая загрузка продолжает сцену с места сохранения.' },
         { title: 'Журнал и переход по главам', text: 'Перечитывайте прошедшие реплики или переходите к любой главе и концовке, до которой уже дошли.' },
-        { title: 'Четыре языка', text: 'Японский из издания 2006 года, английский из любительского перевода версии для PSP, русский и испанский из любительских переводов издания 1997 года. Клавиша L переключает язык сразу, вместе с логотипом, меню и панелями.' },
+        { title: 'Пять языков', text: 'Японский из издания 2006 года, английский из любительского перевода версии для PSP, русский и испанский из любительских переводов издания 1997 года, а бразильский португальский сделан для этого порта. Клавиша L переключает язык сразу, вместе с логотипом, меню и панелями.' },
         { title: 'Шрифт', text: 'Реплики, варианты выбора и журнал набраны шрифтом без засечек; в «Настройки ▸ Шрифт» можно выбрать шрифт с засечками, округлый или надписи самой игры. Русский и испанский текст переводов 1997 года прочитан с их картинок реплик.' },
         { title: 'Темп', text: '«По озвучке», как в оригинале, или «По клику», когда щелчок обрывает голос реплики.' },
         { title: 'Файлы сохранений', text: 'Сохранения можно выгрузить в файл и загрузить обратно.' },
@@ -365,6 +369,7 @@ const WORDS = {
       en: { title: 'Traducción al inglés', text: 'Los subtítulos y las opciones en inglés son una versión editada de la traducción de aficionados para PSP de Mugi y xyz. Su traducción:' },
       ru: { title: 'Traducción al ruso', text: 'Los subtítulos en ruso proceden de la traducción de aficionados de:' },
       es: { title: 'Traducción al español', text: 'Los subtítulos en español proceden de la traducción de aficionados de Fansubs of Steel: Masterjuantex la tradujo del inglés de EclipseZeta, y roxfan la editó y recompiló.' },
+      pt: { title: 'Traducción al portugués', text: 'Los subtítulos y los menús en portugués de Brasil los aportó a esta adaptación:' },
     },
     heads: { about: 'Acerca de', download: 'Descargar', play: 'Jugar', games: 'Más juegos' },
     status: 'VERSIÓN WEB',
@@ -377,7 +382,7 @@ const WORDS = {
     about: {
       lead: [
         'Una adaptación de Neon Genesis Evangelion: Girlfriend of Steel Special Edition, la edición de 2006 para Windows, que se juega en un navegador web.',
-        'Ejecuta los 62 guiones del propio juego sobre sus propios archivos: las imágenes, las voces, la música, los menús y los tiempos son los del original, en inglés, ruso, español o japonés.',
+        'Ejecuta los 62 guiones del propio juego sobre sus propios archivos: las imágenes, las voces, la música, los menús y los tiempos son los del original, en inglés, ruso, español, portugués o japonés.',
       ],
       files: {
         site: ' Este sitio trae consigo los archivos del juego, así que no hay nada que instalar ni hace falta tener una copia del juego.',
@@ -409,7 +414,7 @@ const WORDS = {
         { title: 'Saltar', text: 'Mantén pulsado Ctrl para saltar. La voz sigue el paso, así que la escena continúa desde donde sueltas.' },
         { title: 'Guardado y carga rápidos', text: 'En las teclas luminosas del panel de pausa. Una carga rápida reanuda la escena desde donde se guardó.' },
         { title: 'Historial y salto de capítulo', text: 'Relee los textos anteriores o salta a cualquier capítulo o final al que hayas llegado.' },
-        { title: 'Cuatro idiomas', text: 'Japonés de la edición de 2006, inglés de una traducción de aficionados de la versión de PSP, ruso y español de parches de aficionados para la edición de 1997. La tecla L cambia al instante, incluidos el logotipo del título, los menús y los paneles.' },
+        { title: 'Cinco idiomas', text: 'Japonés de la edición de 2006, inglés de una traducción de aficionados de la versión de PSP, ruso y español de parches de aficionados para la edición de 1997, y portugués de Brasil traducido para esta adaptación. La tecla L cambia al instante, incluidos el logotipo del título, los menús y los paneles.' },
         { title: 'Fuente', text: 'Los textos, las elecciones y el historial se muestran en una letra sin serifas; Ajustes ▸ Fuente la cambia por una con serifas o redondeada, o por la rotulación propia del juego. El texto en ruso y español de los parches se leyó de sus imágenes de texto.' },
         { title: 'Ritmo', text: 'Con las voces, como en el original, o Con clic, donde un clic salta el resto de la voz de una línea.' },
         { title: 'Archivos de guardado', text: 'Exporta tus partidas a un archivo e impórtalas de nuevo.' },
@@ -499,6 +504,7 @@ const WORDS = {
       en: { title: '英語翻訳', text: '英語の字幕と選択肢は、Mugi と xyz による PSP 版ファン翻訳を編集したものです。元の翻訳：' },
       ru: { title: 'ロシア語翻訳', text: 'ロシア語字幕は、次のチームによるファン翻訳です。' },
       es: { title: 'スペイン語翻訳', text: 'スペイン語字幕は、Fansubs of Steel によるファン翻訳です。EclipseZeta の英訳から Masterjuantex が翻訳し、roxfan が編集・再構築しました。' },
+      pt: { title: 'ポルトガル語翻訳', text: 'ブラジルポルトガル語の字幕とメニューは、次の方からこの移植版に提供されたものです。' },
     },
     heads: { about: '概要', download: 'ダウンロード', play: 'プレイ', games: 'ほかのゲーム' },
     status: 'WEB PORT',
@@ -511,7 +517,7 @@ const WORDS = {
     about: {
       lead: [
         '『新世紀エヴァンゲリオン 鋼鉄のガールフレンド 特別編』（2006年・Windows版）を、ウェブブラウザで遊べるようにした移植版です。',
-        'ゲーム本来の62本のスクリプトを、ゲーム自身のデータで動かします。画像・音声・音楽・メニュー・タイミングはオリジナルのままで、英語・ロシア語・スペイン語・日本語に対応しています。',
+        'ゲーム本来の62本のスクリプトを、ゲーム自身のデータで動かします。画像・音声・音楽・メニュー・タイミングはオリジナルのままで、英語・ロシア語・スペイン語・ポルトガル語・日本語に対応しています。',
       ],
       files: {
         site: 'ゲームのデータはこのサイトが一緒に配信するので、インストールもゲーム本体も必要ありません。',
@@ -543,7 +549,7 @@ const WORDS = {
         { title: 'スキップ', text: 'Ctrl を押している間スキップ。音声も合わせて進むので、離した所からシーンが続きます。' },
         { title: 'クイックセーブ・ロード', text: 'ポーズパネルのランプキーで。クイックロードはセーブした所からシーンを再開します。' },
         { title: 'ログとチャプタージャンプ', text: '過去の台詞を読み返したり、到達したチャプターやエンディングへ移動できます。' },
-        { title: '4つの言語', text: '日本語は2006年版から、英語はPSP版のファン翻訳から、ロシア語とスペイン語は1997年版用のファン翻訳パッチから。L キーでタイトルロゴ・メニュー・パネルも含めてすぐ切り替わります。' },
+        { title: '5つの言語', text: '日本語は2006年版から、英語はPSP版のファン翻訳から、ロシア語とスペイン語は1997年版用のファン翻訳パッチから。ブラジルポルトガル語はこの移植版のための翻訳です。L キーでタイトルロゴ・メニュー・パネルも含めてすぐ切り替わります。' },
         { title: 'フォント', text: '台詞・選択肢・ログはゴシック体で表示されます。設定 ▸ フォントで、明朝・丸ゴシック、またはゲーム本来の文字に切り替えられます。パッチのロシア語・スペイン語の文章は、その台詞画像から読み取ったものです。' },
         { title: 'テキスト送り', text: 'オリジナルどおりの「ボイス同期」と、クリックで台詞の音声を飛ばせる「クリック送り」。' },
         { title: 'セーブファイル', text: 'セーブデータをファイルに書き出し、また読み込めます。' },
@@ -621,7 +627,7 @@ const WORDS = {
       list: {
         second: {
           title: 'Girlfriend of Steel 2nd',
-          text: 'A sequência, o jogo de PC da GAINAX de 2003. Dá para jogar em inglês, russo, espanhol, português ou japonês, com histórico de falas e um fluxograma das rotas. Há apps para Windows, macOS e Android.',
+          text: 'A sequência, o jogo de PC da GAINAX de 2003. Dá para jogar em inglês, russo, espanhol ou japonês, com histórico de falas e um fluxograma das rotas. Há apps para Windows, macOS e Android.',
         },
         secret: {
           title: 'Secret of Evangelion',
@@ -633,7 +639,7 @@ const WORDS = {
       en: { title: 'Tradução em inglês', text: 'As legendas e escolhas em inglês são uma versão editada da tradução de fãs para PSP de Mugi e xyz. A tradução deles:' },
       ru: { title: 'Tradução em russo', text: 'As legendas em russo vêm da tradução de fãs de:' },
       es: { title: 'Tradução em espanhol', text: 'As legendas em espanhol vêm da tradução de fãs da Fansubs of Steel: Masterjuantex traduziu a partir do inglês de EclipseZeta, e roxfan editou e remontou.' },
-      pt: { title: 'Tradução em português', text: 'As legendas e os menus em português do Brasil desta versão.' },
+      pt: { title: 'Tradução em português', text: 'As legendas e os menus em português do Brasil foram enviados para esta versão por:' },
     },
     heads: { about: 'Sobre', download: 'Baixar', play: 'Jogar', games: 'Mais jogos' },
     status: 'VERSÃO WEB',
@@ -678,7 +684,7 @@ const WORDS = {
         { title: 'Pular', text: 'Segure Ctrl para pular. A voz acompanha, então a cena segue de onde você soltar.' },
         { title: 'Salvar e carregar rápido', text: 'Nas teclas luminosas do painel de pausa. Um carregamento rápido retoma a cena de onde ela foi salva.' },
         { title: 'Histórico e salto de capítulo', text: 'Releia falas anteriores ou pule para qualquer capítulo ou final que você já alcançou.' },
-        { title: 'Cinco idiomas', text: 'Japonês da edição de 2006, inglês de uma tradução de fãs da versão de PSP, russo e espanhol de patches de fãs da edição de 1997, e português do Brasil desta versão. A tecla L troca na hora, inclusive o logo do título, os menus e os painéis.' },
+        { title: 'Cinco idiomas', text: 'Japonês da edição de 2006, inglês de uma tradução de fãs da versão de PSP, russo e espanhol de patches de fãs da edição de 1997, e português do Brasil traduzido para esta versão. A tecla L troca na hora, inclusive o logo do título, os menus e os painéis.' },
         { title: 'Fonte', text: 'As falas, as escolhas e o histórico usam uma fonte sem serifa; Configurações ▸ Fonte troca para uma com serifa, uma arredondada ou a letra original do jogo. O texto em russo e espanhol dos patches foi lido das imagens das falas.' },
         { title: 'Ritmo', text: 'Com as vozes, como no original, ou Com clique, em que um clique pula o resto da voz da fala.' },
         { title: 'Arquivos de jogo salvo', text: 'Exporte seus jogos salvos para um arquivo e importe de novo.' },
