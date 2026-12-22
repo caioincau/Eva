@@ -550,8 +550,8 @@ function lineText(dlg) {
   if (!linesText || !dlg) return '';
   const key = stemOf(dlg.id);
   // Spanish has no lines for the scenes new in 2006, and neither patch for the few lines it left in
-  // Japanese; the game shows the English there too. Portuguese falls back to English for a line Stage 2
-  // has not translated yet.
+  // Japanese; the game shows the English there too. Portuguese falls back to English for a line that
+  // is not translated yet.
   if (state.lang === 'pt') return linesText.pt?.[key] || linesText.en[key] || '';
   return (isPatchLang(state.lang) && linesText[state.lang]?.[key]) || linesText.en[key] || '';
 }
