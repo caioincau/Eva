@@ -448,7 +448,7 @@ export function createAssetStore(seDir = SE_DIR, ruDir = RU_DIR, soundDir = soun
    * A line's picture as PNG, for lang='en', 'pt', or a patch's language ('ru', 'es'). English and Portuguese
    * are lettered from their text (en-lines.mjs). In a patch's language: the authentic 1997 BP2, black made
    * transparent, if its TEXTBMP.DAT has the line, and otherwise the English picture (the scenes new in 2006).
-   * Portuguese falls back to the English picture for a line that is not translated yet.
+   * Portuguese uses its own lettered picture when the line is present, and otherwise the English picture.
    */
   function getSubtitle(lang, id) {
     const key = id.replace(/\.[^.]+$/, '').toLowerCase();
